@@ -1,0 +1,14 @@
+# Raw unoptimized camera originals (optimized versions live in assets/)
+DEV05362.jpg
+DEV05418.jpg
+DEV07785.jpg
+DEV07930.jpg
+
+# Duplicate root copies (served from assets/)
+/mandap-day.jpg
+/mandap-night.jpg
+/Wedding_mandap_transitions*.mp4
+
+# OS / Editor
+.DS_Store
+Thumbs.db

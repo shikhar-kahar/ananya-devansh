@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Ananya &amp; Devansh — Wedding Invitation | उदयपुर 2027</title>
+  <meta name="description" content="With the blessings of our families, we warmly invite you to celebrate the wedding of Ananya Malhotra &amp; Devansh Singhania in Udaipur, 13–15 February 2027." />
+  <meta property="og:title" content="Ananya &amp; Devansh — Wedding Invitation" />
+  <meta property="og:description" content="13–15 February 2027 · Udaipur, Rajasthan" />
+  <meta property="og:image" content="assets/hero-palace.jpg" />
+
+  <!-- Curated Heritage Typography: Devanagari Serif + Editorial Serif + Clean Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Jost:wght@300;400;500&family=Tiro+Devanagari+Sanskrit:ital@0;1&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css?v=3" />
+</head>
+<body class="is-locked" data-lang="en">
+  <!-- Subtle Paper Grain Texture Filter -->
+  <svg class="sr-only" aria-hidden="true">
+    <defs>
+      <filter id="paperGrain">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" />
+        <feColorMatrix type="saturate" values="0" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Desktop Heritage Outer Canvas -->
+  <div class="desktop-backdrop" aria-hidden="true"></div>
+
+  <!-- Main Invitation Shell (9:16 editorial column on desktop, full width on mobile) -->
+  <div class="invite-shell" id="inviteShell">
+    <div class="paper-grain-overlay" aria-hidden="true"></div>
+
+    <!-- Floating Minimal Top Bar -->
+    <header class="hud-top" aria-label="Invitation controls">
+      <div class="hud-actions">
+        <button type="button" id="langToggleBtn" class="hud-pill" aria-label="Switch language">
+          <span id="langToggleText">हिं</span>
+        </button>
+        <button type="button" id="audioToggleBtn" class="hud-pill hud-audio" aria-label="Toggle instrumental music" aria-pressed="false">
+          <span class="eq-bars" aria-hidden="true">
+            <i></i><i></i><i></i>
+          </span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- 1. HERO: Udaipur Lakeside Wedding Mandap (Animated Sun Down -> Moon Up!) -->
+      <section class="hero-section is-day" id="top">
+        <div class="hero-art-wrap">
+          <!-- Sky wash layers for Day -> Sunset -> Moonlit Night transition -->
+          <div class="sky-wash sky-wash--sunset" aria-hidden="true"></div>
+          <div class="sky-wash sky-wash--night" aria-hidden="true"></div>
+
+          <!-- Animated Sun & Moon behind the distant hills -->
+          <div class="celestial-stage" aria-hidden="true">
+            <div class="sky-stars" id="skyStars"></div>
+            <div class="celestial-sun" id="celestialSun"></div>
+            <div class="celestial-moon" id="celestialMoon"></div>
+          </div>
+
+          <!-- Pixel-locked dual paintings + plug-and-play real Frame-to-Frame MP4 (assets/mandap-transition.mp4) -->
+          <div class="mandap-media-box">
+            <img src="assets/mandap-day.jpg" alt="Udaipur lakeside wedding mandap in daylight" class="hero-art mandap-art mandap-art--day" />
+            <video id="mandapVideo" class="hero-art mandap-video" playsinline muted preload="auto" aria-hidden="true"></video>
+            <img src="assets/mandap-night.jpg" alt="" class="hero-art mandap-art mandap-art--night" aria-hidden="true" />
+
+            <!-- Mathematically pixel-diffed live flickering flames (HIDDEN in Day, IGNITED in Night!) -->
+            <div class="mandap-exact-flames" aria-hidden="true">
+              <span class="ex-havan"><i></i><b></b><em></em></span>
+              <span class="ex-diya ex-diya--1"><i></i><em></em></span>
+              <span class="ex-diya ex-diya--2"><i></i><em></em></span>
+              <span class="ex-diya ex-diya--3"><i></i><em></em></span>
+              <span class="ex-diya ex-diya--4"><i></i><em></em></span>
+            </div>
+          </div>
+
+          <!-- Warm glowing mandap diya / havan firelight bloom (Ayodhya-style soft screen glow) -->
+          <div class="mandap-night-tint" aria-hidden="true"></div>
+          <div class="mandap-diya-glow" aria-hidden="true"></div>
+          <div class="mandap-fire-bloom" aria-hidden="true"></div>
+
+          <div class="hero-vignette"></div>
+        </div>
+
+        <!-- Clean Tap-to-Begin Overlay (No blur, no icon, sits softly at bottom) -->
+        <div id="heroTapPrompt" class="hero-tap-prompt" role="button" tabindex="0" aria-label="Tap anywhere to begin">
+          <p class="tap-prompt" id="tapPromptText">Tap anywhere to begin</p>
+        </div>
+
+        <div class="hero-content">
+          <p class="hero-invocation" id="heroInvocation">॥ श्री गणेशाय नमः ॥</p>
+          <h2 class="hero-names">
+            <span id="heroBride">Ananya</span>
+            <span class="hero-amp">&amp;</span>
+            <span id="heroGroom">Devansh</span>
+          </h2>
+          <div class="gold-rule"><span></span><em>❖</em><span></span></div>
+          <p class="hero-subtitle" id="heroDateRange">13 – 15 February 2027</p>
+          <p class="hero-city" id="heroCity">Udaipur, Rajasthan</p>
+        </div>
+
+        <a href="#lineage" class="scroll-cue" aria-label="Scroll down">
+          <span id="scrollHintText">Scroll to explore</span>
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </section>
+
+      <!-- 2. UNROLLED ROYAL SCROLL: Family Lineage -->
+      <section class="scroll-section reveal-on-scroll" id="lineage">
+        <div class="royal-scroll">
+          <div class="scroll-rod scroll-rod--top" aria-hidden="true"></div>
+          <div class="scroll-body">
+            <p class="section-eyebrow" id="lineageHeading">With the Blessings of Our Elders</p>
+            <p class="lineage-shloka" id="lineageShloka"></p>
+            <p class="lineage-intro" id="lineageSub"></p>
+
+            <div class="lineage-card">
+              <span class="honorific" id="groomHonorific">Chi.</span>
+              <h3 class="lineage-name" id="groomName">Devansh Singhania</h3>
+              <p class="lineage-parents" id="groomParents"></p>
+              <p class="lineage-grandparents" id="groomGrandparents"></p>
+              <p class="lineage-city" id="groomCity"></p>
+            </div>
+
+            <div class="lotus-divider" aria-hidden="true">
+              <span></span>
+              <svg viewBox="0 0 48 24" fill="none">
+                <path d="M24 2C27 7 29 12 24 18C19 12 21 7 24 2Z" stroke="currentColor" stroke-width="1.1"/>
+                <path d="M24 18C19 14 14 11 9 13C12 18 18 20 24 18Z" stroke="currentColor" stroke-width="1.1"/>
+                <path d="M24 18C29 14 34 11 39 13C36 18 30 20 24 18Z" stroke="currentColor" stroke-width="1.1"/>
+                <circle cx="24" cy="21" r="1.4" fill="currentColor"/>
+              </svg>
+              <span></span>
+            </div>
+
+            <div class="lineage-card">
+              <span class="honorific" id="brideHonorific">Kum.</span>
+              <h3 class="lineage-name" id="brideName">Ananya Malhotra</h3>
+              <p class="lineage-parents" id="brideParents"></p>
+              <p class="lineage-grandparents" id="brideGrandparents"></p>
+              <p class="lineage-city" id="brideCity"></p>
+            </div>
+          </div>
+          <div class="scroll-rod scroll-rod--bottom" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <!-- 3. INTERACTIVE "REVEAL THE DATE" + EDITORIAL COUNTDOWN -->
+      <section class="date-reveal-section reveal-on-scroll" id="save-date">
+        <div class="section-header">
+          <p class="section-eyebrow" id="revealHeading">Save the Date</p>
+          <div class="gold-rule gold-rule--sm"><span></span><em>✦</em><span></span></div>
+        </div>
+
+        <div class="reveal-stage">
+          <div class="royal-elephant-slot" aria-hidden="true">
+            <img src="assets/elephant-royal.svg" alt="" class="royal-elephant-img" />
+          </div>
+          <div class="plaque-trio" aria-live="polite">
+            <div class="date-plaque">
+              <span class="plaque-label">DAY</span>
+              <div class="plaque-window">
+                <span class="plaque-value" id="plaqueDay">••</span>
+              </div>
+            </div>
+            <div class="date-plaque date-plaque--center">
+              <span class="plaque-label">MONTH</span>
+              <div class="plaque-window">
+                <span class="plaque-value" id="plaqueMonth">•••</span>
+              </div>
+            </div>
+            <div class="date-plaque">
+              <span class="plaque-label">YEAR</span>
+              <div class="plaque-window">
+                <span class="plaque-value" id="plaqueYear">••••</span>
+              </div>
+            </div>
+          </div>
+          <div class="royal-elephant-slot royal-elephant-slot--right" aria-hidden="true">
+            <img src="assets/elephant-royal.svg" alt="" class="royal-elephant-img" />
+          </div>
+        </div>
+
+        <div class="reveal-action-wrap">
+          <button type="button" id="revealDateBtn" class="btn-maroon-gold">
+            <span id="revealBtnLabel">Reveal the Date</span>
+          </button>
+          <p class="revealed-note" id="revealedNote" hidden></p>
+        </div>
+
+        <!-- Subtle Hairline Countdown -->
+        <div class="countdown-strip" aria-label="Countdown to the wedding">
+          <div class="cd-item"><strong id="cdDays">00</strong><span id="cdDaysLabel">Days</span></div>
+          <div class="cd-sep">·</div>
+          <div class="cd-item"><strong id="cdHours">00</strong><span id="cdHoursLabel">Hours</span></div>
+          <div class="cd-sep">·</div>
+          <div class="cd-item"><strong id="cdMins">00</strong><span id="cdMinsLabel">Mins</span></div>
+          <div class="cd-sep">·</div>
+          <div class="cd-item"><strong id="cdSecs">00</strong><span id="cdSecsLabel">Secs</span></div>
+        </div>
+      </section>
+
+      <!-- 4. OUR STORY (Editorial Film Portraits) -->
+      <section class="story-section reveal-on-scroll" id="story">
+        <div class="section-header">
+          <p class="section-eyebrow" id="storyHeading">Our Story</p>
+          <div class="gold-rule gold-rule--sm"><span></span><em>❖</em><span></span></div>
+          <p class="story-blurb" id="storyBlurb"></p>
+        </div>
+
+        <div class="story-gallery" id="storyGallery"></div>
+      </section>
+
+      <!-- 5. CEREMONIES (Mughal Jharokha Arch Cards on Maroon Damask) -->
+      <section class="ceremonies-section" id="ceremonies">
+        <div class="damask-bg" aria-hidden="true"></div>
+        <div class="ceremonies-inner">
+          <!-- Hanging marigold/brass tassel ornament -->
+          <div class="toran-header" aria-hidden="true">
+            <svg viewBox="0 0 360 32" fill="none">
+              <path d="M0 4Q45 26 90 4Q135 26 180 4Q225 26 270 4Q315 26 360 4" stroke="currentColor" stroke-width="1.2" opacity="0.65"/>
+              <circle cx="45" cy="18" r="2.8" fill="currentColor" opacity="0.8"/>
+              <circle cx="135" cy="18" r="2.8" fill="currentColor" opacity="0.8"/>
+              <circle cx="225" cy="18" r="2.8" fill="currentColor" opacity="0.8"/>
+              <circle cx="315" cy="18" r="2.8" fill="currentColor" opacity="0.8"/>
+            </svg>
+          </div>
+
+          <div class="section-header section-header--light">
+            <p class="section-eyebrow section-eyebrow--gold" id="ceremoniesHeading">The Celebrations</p>
+            <p class="section-sub-light" id="ceremoniesSub"></p>
+            <div class="gold-rule gold-rule--light"><span></span><em>✦</em><span></span></div>
+          </div>
+
+          <div class="jharokha-list" id="eventsList"></div>
+        </div>
+      </section>
+
+      <!-- 6. HOSPITALITY (Travel & Stay) -->
+      <section class="hospitality-section reveal-on-scroll" id="hospitality">
+        <div class="section-header">
+          <p class="section-eyebrow" id="hospitalityHeading">Travel &amp; Stay</p>
+          <div class="gold-rule gold-rule--sm"><span></span><em>✦</em><span></span></div>
+        </div>
+
+        <div class="hospitality-grid">
+          <article class="hosp-card">
+            <div class="hosp-art-wrap" aria-hidden="true">
+              <img src="assets/icon-travel.png" alt="Vintage wedding car" class="hosp-art-img" />
+            </div>
+            <h3 id="travelTitle">Getting There</h3>
+            <p id="travelText"></p>
+          </article>
+          <article class="hosp-card">
+            <div class="hosp-art-wrap" aria-hidden="true">
+              <img src="assets/icon-stay.png" alt="Heritage Udaipur palace stay" class="hosp-art-img" />
+            </div>
+            <h3 id="stayTitle">Where to Stay</h3>
+            <p id="stayText"></p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 6.5. GIFTS / SHAGUN (Interactive Wax-Seal Envelope) -->
+      <section class="gifts-section" id="gifts">
+        <div class="section-header">
+          <p class="section-eyebrow" id="giftsHeading">Gifts</p>
+          <p class="gifts-sub" id="giftsSub">Your presence is the greatest gift</p>
+          <div class="gold-rule gold-rule--sm"><span></span><em>✦</em><span></span></div>
+          <p class="gifts-message" id="giftsMessage"></p>
+        </div>
+
+        <div class="gift-env-stage" id="giftEnvStage">
+          <div class="gift-env" id="shagunEnvelope" role="button" tabindex="0" aria-expanded="false" aria-label="Tap the seal to open message">
+            <div class="genv-back"></div>
+            <div class="genv-flap"></div>
+
+            <div class="genv-card">
+              <div class="genv-card-inner">
+                <p class="genv-card-eyebrow" id="giftCardTitle">With Love &amp; Gratitude</p>
+                <p class="genv-card-msg" id="giftCardMsg"></p>
+                <p class="genv-card-sign" id="giftCardSign">— Ananya &amp; Devansh</p>
+              </div>
+            </div>
+
+            <div class="genv-front"></div>
+
+            <div class="genv-seal" aria-hidden="true">
+              <span id="envSealText">A&amp;D</span>
+            </div>
+          </div>
+
+          <p class="genv-hint" id="giftTapHint">Tap the seal</p>
+        </div>
+      </section>
+
+      <!-- 7. COMPLIMENTS, PERSONAL NOTE & ACTION BUTTONS -->
+      <section class="compliments-section reveal-on-scroll" id="blessings">
+        <div class="compliments-card">
+          <p class="section-eyebrow" id="complimentsHeading">With Best Compliments From</p>
+          <div class="gold-rule gold-rule--sm"><span></span><em>❖</em><span></span></div>
+          <ul class="compliments-list" id="complimentsList"></ul>
+
+          <div class="note-box">
+            <p class="note-label" id="noteHeading">A Note From Us</p>
+            <p class="note-text" id="noteText"></p>
+            <p class="note-sign" id="noteSign">— Ananya &amp; Devansh</p>
+          </div>
+
+          <div class="quick-actions-row">
+            <button type="button" class="btn-outline-maroon" id="openLocationsBtn">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="1.4"/></svg>
+              <span id="locationsBtnLabel">Venue</span>
+            </button>
+            <button type="button" class="btn-outline-maroon" id="openCalendarBtn">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+              <span id="calendarBtnLabel">Save Dates</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. CLOSING EVENING GARDEN VIGNETTE -->
+      <footer class="closing-section">
+        <div class="closing-art-wrap">
+          <img src="assets/closing-garden.jpg" alt="Udaipur lakeside palace skyline at golden sunset" class="closing-art" />
+          <div class="closing-gradient"></div>
+          <div class="closing-caption">
+            <p class="closing-hashtag" id="closingHashtag">#AnanyaKiDev</p>
+            <p class="closing-song" id="closingSong">♪ Raag Yaman · Instrumental</p>
+            <p class="closing-credit" id="footerCredit">Crafted with love for our personal celebration · Demo Edition</p>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- MODALS -->
+  <!-- Locations Modal -->
+  <div class="modal-backdrop" id="locationsModal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="locModalTitle">
+      <div class="modal-head">
+        <h3 id="locModalTitle">Ceremony Venues</h3>
+        <button type="button" class="modal-close" data-close-modal="locationsModal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" id="locationsModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Add to Calendar Modal -->
+  <div class="modal-backdrop" id="calendarModal" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="calModalTitle">
+      <div class="modal-head">
+        <h3 id="calModalTitle">Add to Calendar</h3>
+        <button type="button" class="modal-close" data-close-modal="calendarModal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="calendarModalBody"></div>
+        <button type="button" class="btn-maroon-gold btn-full mt-md" id="downloadAllIcsBtn">Add All Dates (.ics)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Industry-standard smooth scroll & scroll-driven animation: Lenis + GSAP ScrollTrigger -->
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
+  <script src="invite-data.js?v=5" defer></script>
+  <script src="app.js?v=5" defer></script>
+</body>
+</html>
