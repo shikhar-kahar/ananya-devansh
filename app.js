@@ -280,10 +280,11 @@
     $("cdMinsLabel").textContent = t(D.ui.mins);
     $("cdSecsLabel").textContent = t(D.ui.secs);
 
-    // Story Gallery (Auto-playing Slideshow with Dots & Swipe)
+    // Story Gallery (Auto-playing Slideshow with Dots, Swipe & Lightbox)
     $("storyHeading").textContent = t(D.story.heading);
     $("storyBlurb").textContent = t(D.story.blurb);
     renderStorySlideshow();
+    renderStoryTimeline();
 
     // Ceremonies (Jharokha Arch Cards)
     $("ceremoniesHeading").textContent = t(D.ui.ceremoniesHeading);
@@ -342,6 +343,9 @@
       if ($("giftCardSign")) $("giftCardSign").textContent = t(D.gifts.cardSign);
       if ($("envSealText")) $("envSealText").textContent = lang === "hi" ? "अ·दे" : "A&D";
     }
+
+    // Aashirvaad / Wishes Wall
+    renderWishesWall();
 
     // Compliments & Note
     $("complimentsHeading").textContent = t(D.compliments.heading);
@@ -490,7 +494,99 @@
       }
     }, { passive: true });
 
+    // Click image to open fullscreen lightbox
+    container.querySelectorAll(".story-slide img").forEach((img, idx) => {
+      img.addEventListener("click", () => openLightbox(idx));
+    });
+
     restartAuto();
+  }
+
+  /* ----------------------------------------------------------
+     Our Story Milestone Timeline
+     ---------------------------------------------------------- */
+  function renderStoryTimeline() {
+    const host = $("storyTimeline");
+    if (!host || !D.story.milestones) return;
+    host.innerHTML = D.story.milestones
+      .map(
+        (m) => `
+      <div class="timeline-item">
+        <span class="timeline-dot" aria-hidden="true"></span>
+        <span class="timeline-year">${m.year}</span>
+        <h4 class="timeline-title">${t(m.title)}</h4>
+        <p class="timeline-text">${t(m.text)}</p>
+      </div>`
+      )
+      .join("");
+  }
+
+  /* ----------------------------------------------------------
+     Fullscreen Photo Lightbox
+     ---------------------------------------------------------- */
+  let lightboxIdx = 0;
+
+  function openLightbox(idx) {
+    const lb = $("photoLightbox");
+    const photos = D.story.photos;
+    if (!lb || !photos.length) return;
+    lightboxIdx = (idx + photos.length) % photos.length;
+    $("lightboxImg").src = photos[lightboxIdx].src;
+    $("lightboxImg").alt = t(photos[lightboxIdx].caption);
+    $("lightboxCaption").textContent = `${t(photos[lightboxIdx].tag)} · ${t(photos[lightboxIdx].caption)}`;
+    lb.hidden = false;
+  }
+
+  function closeLightbox() {
+    const lb = $("photoLightbox");
+    if (lb) lb.hidden = true;
+  }
+
+  /* ----------------------------------------------------------
+     Aashirvaad / Wishes Wall (localStorage guestbook)
+     ---------------------------------------------------------- */
+  const WISHES_KEY = "ananya_devansh_wishes_v1";
+
+  function loadSavedWishes() {
+    try {
+      return JSON.parse(localStorage.getItem(WISHES_KEY) || "[]");
+    } catch {
+      return [];
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderWishesWall() {
+    if (!D.wishes || !$("wishesWall")) return;
+    $("wishesHeading").textContent = t(D.wishes.heading);
+    $("wishesSub").textContent = t(D.wishes.subheading);
+    $("wishNameInput").placeholder = t(D.wishes.namePlaceholder);
+    $("wishMsgInput").placeholder = t(D.wishes.msgPlaceholder);
+    $("wishSubmitBtn").textContent = t(D.wishes.submitBtn);
+
+    const saved = loadSavedWishes();
+    const samples = D.wishes.samples.map((s) => ({
+      name: t(s.name),
+      msg: t(s.msg),
+    }));
+    const all = [...saved, ...samples];
+
+    $("wishesWall").innerHTML = all
+      .map(
+        (w) => `
+      <article class="wish-card">
+        <p class="wish-msg">“${escapeHtml(w.msg)}”</p>
+        <p class="wish-author">— ${escapeHtml(w.name)}</p>
+      </article>`
+      )
+      .join("");
   }
   function downloadICS(events, filename) {
     const lines = [
@@ -1010,12 +1106,15 @@
     // Save the Date Plaques + Elephants + Countdown
     const saveDate = document.querySelector("#save-date");
     if (saveDate) {
-      const plaques = saveDate.querySelectorAll(".date-plaque, .royal-elephant-slot");
+      const plaques = saveDate.querySelectorAll(".date-plaque");
+      const elephants = saveDate.querySelectorAll(".royal-elephant-slot");
       const cdItems = saveDate.querySelectorAll(".countdown-strip .cd-item, .countdown-strip .cd-sep");
       gsap.set(plaques, { y: 24, opacity: 0, scale: 0.94 });
+      gsap.set(elephants, { y: 18, opacity: 0 });
       gsap.set(cdItems, { y: 14, opacity: 0 });
       onEnterScreen(saveDate, () => {
         gsap.to(plaques, { y: 0, opacity: 1, scale: 1, duration: 0.75, stagger: 0.09, ease: "power3.out", clearProps: "transform" });
+        gsap.to(elephants, { y: 0, opacity: 1, duration: 0.75, ease: "power3.out", clearProps: "y" });
         gsap.to(cdItems, { y: 0, opacity: 1, duration: 0.6, stagger: 0.06, delay: 0.25, ease: "power2.out", clearProps: "transform" });
       });
     }
@@ -1026,6 +1125,25 @@
       gsap.set(storyBox, { scale: 0.95, y: 26, opacity: 0 });
       onEnterScreen(storyBox, (el) => {
         gsap.to(el, { scale: 1, y: 0, opacity: 1, duration: 0.88, ease: "power3.out", clearProps: "transform" });
+      });
+    }
+
+    // Our Story Milestone Timeline
+    const timeline = document.querySelector("#storyTimeline");
+    if (timeline) {
+      const items = timeline.querySelectorAll(".timeline-item");
+      gsap.set(items, { x: -16, opacity: 0 });
+      onEnterScreen(timeline, () => {
+        gsap.to(items, { x: 0, opacity: 1, duration: 0.65, stagger: 0.12, ease: "power2.out", clearProps: "transform,opacity" });
+      });
+    }
+
+    // Aashirvaad / Wishes Wall
+    const wishesForm = document.querySelector("#wishesForm");
+    if (wishesForm) {
+      gsap.set(wishesForm, { y: 22, opacity: 0 });
+      onEnterScreen(wishesForm, (el) => {
+        gsap.to(el, { y: 0, opacity: 1, duration: 0.72, ease: "power3.out", clearProps: "transform,opacity" });
       });
     }
 
@@ -1185,25 +1303,58 @@
       });
     });
 
-    // Interactive Wax-Seal Blessing Envelope (Tap seal to open heartfelt message card)
+    // Interactive Wax-Seal Blessing Envelope (Click to toggle open & close!)
     const env = $("shagunEnvelope");
     const envStage = $("giftEnvStage");
     const tapHint = $("giftTapHint");
     if (env) {
-      const openEnv = () => {
-        if (!env.classList.contains("is-open")) {
-          env.classList.add("is-open");
-          env.setAttribute("aria-expanded", "true");
-          if (envStage) envStage.classList.add("is-open");
-          if (tapHint) tapHint.classList.add("is-hidden");
-        }
+      const toggleEnv = () => {
+        const isOpen = env.classList.toggle("is-open");
+        env.setAttribute("aria-expanded", String(isOpen));
+        if (envStage) envStage.classList.toggle("is-open", isOpen);
+        if (tapHint) tapHint.classList.toggle("is-hidden", isOpen);
       };
-      env.addEventListener("click", openEnv);
+      env.addEventListener("click", toggleEnv);
       env.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          openEnv();
+          toggleEnv();
         }
+      });
+    }
+
+    // Fullscreen Lightbox controls
+    if ($("lightboxClose")) $("lightboxClose").addEventListener("click", closeLightbox);
+    if ($("lightboxPrev")) $("lightboxPrev").addEventListener("click", () => openLightbox(lightboxIdx - 1));
+    if ($("lightboxNext")) $("lightboxNext").addEventListener("click", () => openLightbox(lightboxIdx + 1));
+    if ($("photoLightbox")) {
+      $("photoLightbox").addEventListener("click", (e) => {
+        if (e.target.id === "photoLightbox") closeLightbox();
+      });
+    }
+    document.addEventListener("keydown", (e) => {
+      const lb = $("photoLightbox");
+      if (!lb || lb.hidden) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") openLightbox(lightboxIdx - 1);
+      if (e.key === "ArrowRight") openLightbox(lightboxIdx + 1);
+    });
+
+    // Aashirvaad / Wishes Wall form submit
+    if ($("wishesForm")) {
+      $("wishesForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = $("wishNameInput").value.trim();
+        const msg = $("wishMsgInput").value.trim();
+        if (!name || !msg) return;
+        const saved = loadSavedWishes();
+        saved.unshift({ name, msg });
+        try {
+          localStorage.setItem(WISHES_KEY, JSON.stringify(saved.slice(0, 30)));
+        } catch {}
+        $("wishNameInput").value = "";
+        $("wishMsgInput").value = "";
+        renderWishesWall();
       });
     }
 

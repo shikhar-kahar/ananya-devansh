@@ -119,6 +119,71 @@ window.INVITE_DATA = {
         },
       },
     ],
+    milestones: [
+      {
+        year: "2023",
+        title: { en: "First Hello", hi: "पहली मुलाकात" },
+        text: {
+          en: "A rainy evening conversation over coffee in Jaipur",
+          hi: "जयपुर की बरसाती शाम और पहली लंबी बातचीत",
+        },
+      },
+      {
+        year: "2024",
+        title: { en: "First Trip Together", hi: "पहला सफ़र" },
+        text: {
+          en: "Sunsets by Lake Pichola & endless laughter",
+          hi: "पिछोला झील के सूर्यास्त और ढेर सारी हँसी",
+        },
+      },
+      {
+        year: "2025",
+        title: { en: "The Roka", hi: "शुभ रोका" },
+        text: {
+          en: "Two families united with blessings & sweets",
+          hi: "बड़ों के आशीर्वाद से दो परिवार एक हुए",
+        },
+      },
+      {
+        year: "2027",
+        title: { en: "Shubh Vivaah", hi: "शुभ विवाह" },
+        text: {
+          en: "Forever begins in Udaipur · 14 February",
+          hi: "उदयपुर में सात फेरों का पावन बंधन · 14 फरवरी",
+        },
+      },
+    ],
+  },
+
+  // Aashirvaad / Wishes Wall (stored locally in guest's browser; sample blessings included)
+  wishes: {
+    heading: { en: "Aashirvaad Wall", hi: "आशीर्वाद दीवार" },
+    subheading: {
+      en: "Leave a blessing or warm wish for the couple",
+      hi: "वर-वधू के लिए अपना स्नेह और शुभाशीष लिखें",
+    },
+    namePlaceholder: { en: "Your Name", hi: "आपका नाम" },
+    msgPlaceholder: {
+      en: "Write a short blessing...",
+      hi: "छोटा-सा आशीर्वाद या शुभकामना लिखें...",
+    },
+    submitBtn: { en: "Post Blessing", hi: "आशीर्वाद जोड़ें" },
+    samples: [
+      {
+        name: { en: "Nana & Nani", hi: "नाना-नानी" },
+        msg: {
+          en: "May Lord Ganesha bless your new home with endless joy and peace.",
+          hi: "भगवान गणेश आपके नए जीवन को सुख, शांति और समृद्धि से भर दें।",
+        },
+      },
+      {
+        name: { en: "Rohan & Priya", hi: "रोहन एवं प्रिया" },
+        msg: {
+          en: "Cannot wait to celebrate with you both in Udaipur! Wishing you a lifetime of laughter.",
+          hi: "उदयपुर में जश्न का बेसब्री से इंतज़ार है! सदा मुस्कुराते रहो।",
+        },
+      },
+    ],
   },
 
   // Ceremonies & Functions (Displayed in Mughal Jharokha Arch Cards)
