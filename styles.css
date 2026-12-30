@@ -2378,7 +2378,7 @@ button {
 .story-timeline {
   position: relative;
   max-width: 320px;
-  margin: 30px auto 0;
+  margin: 4px auto 30px;
   padding-left: 24px;
   text-align: left;
 }
