@@ -323,7 +323,7 @@
       fetch(pngPath, { method: "HEAD" })
         .then((res) => {
           if (res.ok) {
-            slot.innerHTML = `<div class="ceremony-png-wrap"><img class="ceremony-png-img" src="${pngPath}" alt="${id} illustration" /></div>`;
+            slot.innerHTML = `<div class="ceremony-png-wrap"><img class="ceremony-png-img" src="${pngPath}" alt="${id} illustration" loading="lazy" decoding="async" /></div>`;
           }
         })
         .catch(() => {});
@@ -909,10 +909,11 @@
     // 1. Initialize Lenis smooth inertial scrolling (synced to GSAP ticker)
     if (typeof window.Lenis !== "undefined") {
       lenisInstance = new window.Lenis({
-        duration: 1.15,
+        duration: 0.9,
         easing: (x) => Math.min(1, 1.001 - Math.pow(2, -10 * x)),
         smoothWheel: true,
-        touchMultiplier: 1.4,
+        wheelMultiplier: 1.0,
+        touchMultiplier: 1.2,
       });
 
       lenisInstance.on("scroll", ScrollTrigger.update);

@@ -32,7 +32,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   background-color: #1F0B11;
   overflow-x: hidden;
   scrollbar-gutter: stable;
@@ -612,17 +611,7 @@ body.is-revealed .scroll-cue {
 }
 
 .paper-grain-overlay {
-  position: fixed;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: var(--shell-max);
-  height: 100vh;
-  pointer-events: none;
-  z-index: 20;
-  opacity: 0.045;
-  filter: url(#paperGrain);
+  display: none;
 }
 
 /* Floating Minimal Top HUD */
@@ -647,9 +636,7 @@ body.is-revealed .scroll-cue {
 
 .hud-pill {
   pointer-events: auto;
-  background: rgba(252, 248, 240, 0.88);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(252, 248, 240, 0.94);
   border: 1px solid rgba(176, 141, 79, 0.55);
   color: var(--maroon);
   border-radius: 999px;
