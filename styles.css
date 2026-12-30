@@ -2700,25 +2700,24 @@ body.is-revealed .scroll-cue {
   color: var(--parchment-light);
 }
 
-.closing-hashtag {
+.closing-couple {
   font-family: var(--font-editorial);
   font-style: italic;
-  font-size: 1.55rem;
-  color: var(--brass-pale);
+  font-size: 2rem;
+  font-weight: 500;
+  color: #FFFDF7;
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
 }
 
-.closing-song {
+.closing-family {
   margin-top: 6px;
-  font-size: 0.74rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  opacity: 0.85;
-}
-
-.closing-credit {
-  margin-top: 10px;
-  font-size: 0.7rem;
-  opacity: 0.65;
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+  color: var(--brass-pale);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.4);
 }
 
 /* ============================================================

@@ -361,8 +361,11 @@
     if ($("rsvpBtnLabel")) $("rsvpBtnLabel").textContent = t(D.ui.rsvpBtn);
 
     // Closing
-    $("closingHashtag").textContent = D.couple.hashtag;
-    $("closingSong").textContent = `♪ ${t(D.couple.songLabel)}`;
+    if ($("closingCouple")) {
+      $("closingCouple").textContent = `${t(D.couple.brideFirst)} & ${t(D.couple.groomFirst)}`;
+    }
+    if ($("closingHashtag")) $("closingHashtag").textContent = D.couple.hashtag;
+    if ($("closingSong")) $("closingSong").textContent = `♪ ${t(D.couple.songLabel)}`;
     $("footerCredit").textContent = t(D.ui.footerCredit);
 
     // Modals text

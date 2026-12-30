@@ -357,8 +357,8 @@ window.INVITE_DATA = {
       hi: "उदयपुर में आपका स्वागत करना हमारे लिए सौभाग्य की बात होगी",
     },
     footerCredit: {
-      en: "Crafted with love for our personal celebration · Demo Edition",
-      hi: "प्रेम एवं परंपरा के साथ निर्मित · डेमो संस्करण",
+      en: "With warm regards, The Malhotra Family",
+      hi: "स्नेह एवं ससम्मान, मल्होत्रा परिवार",
     },
   },
 };
