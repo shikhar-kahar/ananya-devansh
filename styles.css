@@ -1878,6 +1878,24 @@ body.is-revealed .scroll-cue {
     inset 0 0 0 7px rgba(176, 141, 79, 0.45);
 }
 
+/* Mobile GPU optimization: drop invisible desktop backdrop, soften heavy shadow blurs */
+@media (max-width: 540px) {
+  .desktop-backdrop {
+    display: none;
+  }
+  .invite-shell {
+    box-shadow: none;
+  }
+  .jharokha-card {
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22), inset 0 0 0 5px var(--parchment-light), inset 0 0 0 6px rgba(176, 141, 79, 0.42);
+  }
+  .royal-scroll,
+  .compliments-card,
+  .story-slideshow {
+    box-shadow: 0 6px 18px rgba(43, 26, 22, 0.08);
+  }
+}
+
 .ceremony-png-wrap {
   width: 158px;
   height: 158px;

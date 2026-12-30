@@ -288,6 +288,7 @@
     // Ceremonies (Jharokha Arch Cards)
     $("ceremoniesHeading").textContent = t(D.ui.ceremoniesHeading);
     $("ceremoniesSub").textContent = t(D.ui.ceremoniesSub);
+    // Direct fast JPEG render (no extra HEAD requests per card on mobile!)
     $("eventsList").innerHTML = D.events
       .map((ev) => {
         const swatches = ev.dressCode.swatches
@@ -296,7 +297,7 @@
         return `
         <article class="jharokha-card reveal-on-scroll is-visible">
           <div class="ceremony-slot" data-ceremony-id="${ev.id}">
-            ${ICONS[ev.icon] || ICONS.vivaah}
+            <div class="ceremony-png-wrap"><img class="ceremony-png-img" src="assets/ceremony-${ev.id}.jpg" alt="${ev.id} illustration" loading="lazy" decoding="async" /></div>
           </div>
           <h3 class="jharokha-title">${t(ev.title)}</h3>
           <p class="jharokha-date">${t(ev.date)}</p>
@@ -315,19 +316,6 @@
         </article>`;
       })
       .join("");
-
-    // Auto-swap in custom transparent PNG illustrations when available
-    document.querySelectorAll(".ceremony-slot").forEach((slot) => {
-      const id = slot.dataset.ceremonyId;
-      const pngPath = `assets/ceremony-${id}.png`;
-      fetch(pngPath, { method: "HEAD" })
-        .then((res) => {
-          if (res.ok) {
-            slot.innerHTML = `<div class="ceremony-png-wrap"><img class="ceremony-png-img" src="${pngPath}" alt="${id} illustration" loading="lazy" decoding="async" /></div>`;
-          }
-        })
-        .catch(() => {});
-    });
 
     document.querySelectorAll("[data-ics-id]").forEach((btn) => {
       btn.addEventListener("click", () => {
