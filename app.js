@@ -799,6 +799,7 @@
   }
 
   function prepareIntroTapScreen() {
+    mandapStarted = false;
     clearMandapTimers();
     populateStars();
 
@@ -820,48 +821,54 @@
     }
   }
 
+  let mandapStarted = false;
+
   function startMandapTransition() {
     const hero = $("top");
-    if (!hero || !hero.classList.contains("is-day")) return;
+    if (!hero || mandapStarted || !hero.classList.contains("is-day")) return;
+    mandapStarted = true;
 
     clearMandapTimers();
     populateStars();
 
-    // Start ambient music cleanly on user tap
+    // Start ambient music synchronously inside the tap gesture
     if (audioEngine) audioEngine.play();
 
     const vid = $("mandapVideo");
-    fetch("assets/mandap-transition.mp4", { method: "HEAD" })
-      .then((res) => {
-        if (res.ok && vid) {
-          // Real 1080p Frame-to-Frame MP4 video mode (pure unobstructed playback!)
-          hero.classList.remove("is-day");
-          hero.classList.add("is-video-mode");
-          vid.src = "assets/mandap-transition.mp4";
-          vid.currentTime = 0;
-          vid.classList.add("is-playing");
-          vid.onended = () => {
-            // Stay frozen seamlessly on the exact final frame of the 1080p video!
-            unlockScrollWithLenis();
-          };
-          vid.play().catch(runCssTransition);
-        } else {
+    if (vid) {
+      // Call vid.play() SYNCHRONOUSLY inside the user tap gesture (no async HEAD fetch!)
+      hero.classList.remove("is-day");
+      hero.classList.add("is-video-mode");
+      vid.muted = true;
+      vid.playsInline = true;
+      vid.currentTime = 0;
+      vid.classList.add("is-playing");
+      vid.onended = () => {
+        unlockScrollWithLenis();
+      };
+      const playPromise = vid.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {
+          hero.classList.remove("is-video-mode");
           runCssTransition();
+        });
+      }
+      // Safety fallback in case video stalls on very slow networks
+      mandapTimer3 = setTimeout(() => {
+        if (document.body.classList.contains("is-locked")) {
+          unlockScrollWithLenis();
         }
-      })
-      .catch(runCssTransition);
+      }, 6500);
+    } else {
+      runCssTransition();
+    }
 
     function runCssTransition() {
-      // Phase 1: Sun begins setting -> warm golden/rose sunset
       hero.classList.remove("is-day");
       hero.classList.add("is-sunset");
-
-      // Phase 2: Twilight deepens -> Moon rises + Stars twinkle + Mandap switches to lit night painting
       mandapTimer1 = setTimeout(() => {
         hero.classList.add("is-night");
       }, 1150);
-
-      // Phase 3: Reveal couple names & unlock scroll under the moonlit mandap sky
       mandapTimer2 = setTimeout(() => {
         unlockScrollWithLenis();
       }, 4200);
