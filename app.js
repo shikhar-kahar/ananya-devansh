@@ -906,14 +906,16 @@
     const ScrollTrigger = window.ScrollTrigger;
     gsap.registerPlugin(ScrollTrigger);
 
-    // 1. Initialize Lenis smooth inertial scrolling (synced to GSAP ticker)
-    if (typeof window.Lenis !== "undefined") {
+    const isDesktopPointer = window.matchMedia("(pointer: fine)").matches;
+
+    // 1. Initialize Lenis smooth scrolling ONLY on desktop mouse/trackpad
+    // Phones keep native hardware-accelerated touch scrolling for zero lag!
+    if (isDesktopPointer && typeof window.Lenis !== "undefined") {
       lenisInstance = new window.Lenis({
         duration: 0.9,
         easing: (x) => Math.min(1, 1.001 - Math.pow(2, -10 * x)),
         smoothWheel: true,
         wheelMultiplier: 1.0,
-        touchMultiplier: 1.2,
       });
 
       lenisInstance.on("scroll", ScrollTrigger.update);
@@ -926,27 +928,29 @@
       lenisInstance.stop();
     }
 
-    // Parallax only (safe to register immediately, scrubbed directly to scroll position)
-    const damask = document.querySelector(".damask-bg");
-    if (damask) {
-      gsap.to(damask, {
-        yPercent: 9,
-        ease: "none",
-        scrollTrigger: { trigger: "#ceremonies", start: "top bottom", end: "bottom top", scrub: true },
-      });
-    }
-    const closingArt = document.querySelector(".closing-art");
-    if (closingArt) {
-      gsap.fromTo(
-        closingArt,
-        { y: -24, scale: 1.08 },
-        {
-          y: 24,
-          scale: 1.08,
+    // Parallax only on desktop (prevents heavy repaints on mobile GPUs)
+    if (isDesktopPointer) {
+      const damask = document.querySelector(".damask-bg");
+      if (damask) {
+        gsap.to(damask, {
+          yPercent: 9,
           ease: "none",
-          scrollTrigger: { trigger: ".closing-section", start: "top bottom", end: "bottom top", scrub: true },
-        }
-      );
+          scrollTrigger: { trigger: "#ceremonies", start: "top bottom", end: "bottom top", scrub: true },
+        });
+      }
+      const closingArt = document.querySelector(".closing-art");
+      if (closingArt) {
+        gsap.fromTo(
+          closingArt,
+          { y: -24, scale: 1.08 },
+          {
+            y: 24,
+            scale: 1.08,
+            ease: "none",
+            scrollTrigger: { trigger: ".closing-section", start: "top bottom", end: "bottom top", scrub: true },
+          }
+        );
+      }
     }
 
     window.addEventListener("load", () => ScrollTrigger.refresh());
