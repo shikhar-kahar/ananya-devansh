@@ -594,6 +594,129 @@ body.is-revealed .scroll-cue {
 }
 
 /* ============================================================
+   MOBILE-FIRST 60FPS GPU REVEAL ANIMATIONS
+   Pure compositor-only transform + opacity (zero main-thread lag on phones!)
+   ============================================================ */
+.m-anim {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--m-delay, 0s),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--m-delay, 0s);
+}
+
+.m-anim--rule {
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: center center;
+  transition:
+    opacity 0.6s ease var(--m-delay, 0s),
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) var(--m-delay, 0s);
+}
+
+.m-anim--slide-x {
+  opacity: 0;
+  transform: translate3d(-14px, 0, 0);
+  transition:
+    opacity 0.55s ease var(--m-delay, 0s),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--m-delay, 0s);
+}
+
+.m-anim.is-in,
+.m-anim--rule.is-in,
+.m-anim--slide-x.is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scaleX(1);
+}
+
+/* Paint isolation & mobile safe-area polish */
+.jharokha-card,
+.hosp-card,
+.royal-scroll,
+.compliments-card {
+  contain: layout style paint;
+}
+
+@media (max-width: 540px) {
+  .invite-shell {
+    overflow-x: clip;
+  }
+  .hud-top {
+    top: max(12px, env(safe-area-inset-top));
+  }
+  .closing-section {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .btn-chip,
+  .btn-outline-maroon,
+  .btn-maroon-gold {
+    min-height: 40px;
+  }
+  .story-nav-btn {
+    width: 38px;
+    height: 38px;
+  }
+  .hero-section {
+    min-height: 100svh;
+    height: 100svh;
+    padding: max(54px, calc(env(safe-area-inset-top) + 42px)) 20px max(28px, calc(env(safe-area-inset-bottom) + 18px));
+  }
+}
+
+/* ============================================================
+   BESPOKE JHAROKHA CEREMONY CARD ENTRANCE + INNER CASCADE
+   Runs 100% on GPU (transform + opacity) — buttery 60fps on phones!
+   ============================================================ */
+.jharokha-card.m-anim {
+  opacity: 0;
+  transform: translate3d(0, 42px, 0) scale(0.95);
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.jharokha-card.m-anim.is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.jharokha-card.m-anim .ceremony-slot,
+.jharokha-card.m-anim .jharokha-title,
+.jharokha-card.m-anim .jharokha-date,
+.jharokha-card.m-anim .jharokha-time,
+.jharokha-card.m-anim .jharokha-venue,
+.jharokha-card.m-anim .jharokha-address,
+.jharokha-card.m-anim .dresscode-row,
+.jharokha-card.m-anim .jharokha-actions {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.jharokha-card.m-anim .ceremony-slot {
+  transform: translate3d(0, 10px, 0) scale(0.92);
+}
+
+.jharokha-card.m-anim .jharokha-divider {
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: center center;
+  transition: opacity 0.5s ease 0.24s, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.24s;
+}
+
+.jharokha-card.m-anim.is-in .ceremony-slot { opacity: 1; transform: translate3d(0, 0, 0) scale(1); transition-delay: 0.08s; }
+.jharokha-card.m-anim.is-in .jharokha-title { opacity: 1; transform: translate3d(0, 0, 0); transition-delay: 0.16s; }
+.jharokha-card.m-anim.is-in .jharokha-date  { opacity: 1; transform: translate3d(0, 0, 0); transition-delay: 0.21s; }
+.jharokha-card.m-anim.is-in .jharokha-time  { opacity: 1; transform: translate3d(0, 0, 0); transition-delay: 0.25s; }
+.jharokha-card.m-anim.is-in .jharokha-divider { opacity: 0.55; transform: scaleX(1); }
+.jharokha-card.m-anim.is-in .jharokha-venue { opacity: 1; transform: translate3d(0, 0, 0); transition-delay: 0.30s; }
+.jharokha-card.m-anim.is-in .jharokha-address { opacity: 1; transform: translate3d(0, 0, 0); transition-delay: 0.34s; }
+.jharokha-card.m-anim.is-in .dresscode-row  { opacity: 1; transform: translate3d(0, 0, 0); transition-delay: 0.38s; }
+.jharokha-card.m-anim.is-in .jharokha-actions { opacity: 1; transform: translate3d(0, 0, 0); transition-delay: 0.43s; }
+
+/* ============================================================
    INVITE SHELL (9:16 editorial column on desktop)
    ============================================================ */
 .invite-shell {
@@ -1344,7 +1467,16 @@ button {
   font-weight: 400;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  animation: gentleBobFade 2.8s ease-in-out infinite;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  animation: none;
+}
+
+body.is-revealed .scroll-cue {
+  visibility: visible;
+  pointer-events: auto;
+  animation: gentleBobFade 2.8s ease-in-out 1.25s infinite forwards;
 }
 
 @keyframes gentleBobFade {
@@ -1410,26 +1542,53 @@ button {
   background: var(--parchment);
 }
 
+/* 2. Family Lineage Card — Royal Letterpress Rectangular Stationery with Double Border */
 .royal-scroll {
   position: relative;
-  border: 1px solid rgba(176, 141, 79, 0.55);
-  border-radius: 160px 160px 14px 14px;
-  padding: 8px;
+  border: 1.5px solid var(--maroon);
+  border-radius: 4px;
+  padding: 6px;
   background: var(--parchment-light);
-  box-shadow: 0 14px 36px rgba(82, 16, 34, 0.08);
+  box-shadow: 0 12px 28px rgba(82, 16, 34, 0.08);
 }
+
+.royal-scroll::before,
+.royal-scroll::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--brass);
+  pointer-events: none;
+  z-index: 2;
+}
+.royal-scroll::before { top: 10px; left: 10px; border-right: none; border-bottom: none; }
+.royal-scroll::after  { bottom: 10px; right: 10px; border-left: none; border-top: none; }
 
 .scroll-rod {
   display: none;
 }
 
 .scroll-body {
-  background: linear-gradient(180deg, #FCF8F0 0%, #F6ECDA 100%);
-  border: 1px solid rgba(176, 141, 79, 0.38);
-  border-radius: 152px 152px 10px 10px;
-  padding: 72px 28px 44px;
+  position: relative;
+  background: linear-gradient(180deg, #FCF8F0 0%, #F5EBDA 100%);
+  border: 1px solid rgba(176, 141, 79, 0.55);
+  border-radius: 2px;
+  padding: 44px 26px 40px;
   text-align: center;
 }
+
+.scroll-body::before,
+.scroll-body::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--brass);
+  pointer-events: none;
+}
+.scroll-body::before { top: 3px; right: 3px; border-left: none; border-bottom: none; }
+.scroll-body::after  { bottom: 3px; left: 3px; border-right: none; border-top: none; }
 
 .scroll-body .section-eyebrow {
   font-size: 1.24rem;
@@ -1584,12 +1743,15 @@ button {
 
 .date-plaque {
   width: 78px;
-  background: linear-gradient(180deg, var(--maroon-soft) 0%, var(--maroon) 100%);
+  background: linear-gradient(180deg, #64172C 0%, #480C1C 100%);
   border: 1.5px solid var(--brass-light);
-  border-radius: 36px 36px 10px 10px;
+  border-radius: 10px;
   padding: 12px 6px 14px;
   color: var(--parchment-light);
-  box-shadow: 0 10px 22px rgba(82, 16, 34, 0.22);
+  box-shadow:
+    0 10px 20px rgba(82, 16, 34, 0.2),
+    inset 0 0 0 3px #4E0E1F,
+    inset 0 0 0 4px rgba(212, 180, 117, 0.32);
 }
 
 .date-plaque--center {
@@ -1829,6 +1991,157 @@ button {
   text-align: right;
 }
 
+/* ============================================================
+   OUR STORY — NATIVE TOUCH-SWIPE HORIZONTAL CAROUSEL
+   Feels like iOS Photos / Instagram on phones (60fps scroll-snap!)
+   ============================================================ */
+.story-carousel-wrap {
+  position: relative;
+  margin: 0 -22px;
+}
+
+.story-carousel-track {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  padding: 6px 36px 14px;
+  scrollbar-width: none;
+}
+
+.story-carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+.story-carousel-item {
+  position: relative;
+  flex: 0 0 82%;
+  max-width: 320px;
+  scroll-snap-align: center;
+  background: linear-gradient(180deg, #FFFDF8 0%, #F5ECDA 100%);
+  border: 1.5px solid var(--brass);
+  border-radius: 160px 160px 12px 12px;
+  padding: 9px 9px 14px;
+  box-shadow: 0 12px 26px rgba(82, 16, 34, 0.12);
+  transition: transform 0.35s ease, opacity 0.35s ease;
+  opacity: 0.72;
+  transform: scale(0.95);
+}
+
+.story-carousel-item::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 154px 154px 8px 8px;
+  border: 1px solid rgba(176, 141, 79, 0.35);
+  pointer-events: none;
+}
+
+.story-carousel-item.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.story-carousel-img-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 148px 148px 6px 6px;
+  border: 1px solid rgba(176, 141, 79, 0.55);
+  background: var(--maroon-deep);
+}
+
+.story-carousel-img-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+  cursor: zoom-in;
+}
+
+.story-carousel-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 110px;
+  margin: 10px auto 6px;
+  color: var(--brass);
+}
+
+.story-carousel-divider span {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--brass), transparent);
+}
+
+.story-carousel-divider em {
+  font-style: normal;
+  font-size: 0.62rem;
+}
+
+.story-carousel-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  padding: 0 8px 2px;
+}
+
+.story-carousel-meta .story-tag {
+  font-size: 1.04rem;
+  color: var(--maroon);
+}
+
+.story-carousel-meta .story-caption-text {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.story-carousel-nav {
+  position: absolute;
+  top: 44%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(252, 248, 240, 0.75);
+  background: rgba(43, 10, 22, 0.55);
+  color: var(--parchment-light);
+  font-size: 1.25rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.story-carousel-nav--prev { left: 10px; }
+.story-carousel-nav--next { right: 10px; }
+
+@media (max-width: 540px) {
+  .story-carousel-nav {
+    display: none;
+  }
+  .story-carousel-track {
+    padding: 6px 28px 14px;
+    gap: 12px;
+  }
+  .story-carousel-item {
+    flex: 0 0 84%;
+  }
+}
+
 .story-dots {
   display: flex;
   justify-content: center;
@@ -1940,8 +2253,6 @@ button {
   height: 100%;
   object-fit: contain;
   display: block;
-  /* Blends away pure white/light paper backgrounds smoothly on parchment cards */
-  mix-blend-mode: multiply;
 }
 
 .ceremony-art-badge {
@@ -2112,6 +2423,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
+  mix-blend-mode: multiply;
 }
 
 .hosp-art-img {
@@ -2119,7 +2431,6 @@ button {
   height: 100%;
   object-fit: contain;
   display: block;
-  mix-blend-mode: multiply;
 }
 
 .hosp-card h3 {
@@ -2142,13 +2453,15 @@ button {
   isolation: isolate;
 }
 
+.ceremony-slot {
+  mix-blend-mode: multiply;
+}
+
 .ceremony-png-img,
 .hosp-art-img,
 .royal-elephant-img {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  transform: translateZ(0);
-  will-change: auto;
 }
 
 /* ============================================================

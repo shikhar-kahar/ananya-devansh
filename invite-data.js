@@ -26,7 +26,7 @@ window.INVITE_DATA = {
     city: { en: "Udaipur, Rajasthan", hi: "उदयपुर, राजस्थान" },
     dateRange: { en: "13 – 15 February 2027", hi: "13 – 15 फरवरी 2027" },
     hashtag: "#AnanyaKiDev",
-    songLabel: { en: "Raag Yaman · Instrumental", hi: "राग यमन · वाद्य संगीत" },
+    songLabel: { en: "Kamal · Ravi Chand (Instrumental)", hi: "कमल · रवि चाँद (वाद्य संगीत)" },
   },
 
   // Auspicious Opening

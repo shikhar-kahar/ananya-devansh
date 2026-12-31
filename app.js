@@ -116,21 +116,33 @@
   };
 
   /* ----------------------------------------------------------
-     Procedural Indian Tanpura + Soft Melody (Web Audio API)
-     Works 100% offline with zero external audio URLs!
+     Background Music Controller
+     Plays real MP3 from assets/music.mp3 when present!
+     Falls back automatically to soft Tanpura + Raag Yaman synth.
      ---------------------------------------------------------- */
   function createAmbientMusic() {
+    const mp3 = $("bgAudio");
+    let useMp3 = false;
+    let mp3Checked = false;
     let ctx = null;
     let masterGain = null;
     let isPlaying = false;
     let melodyTimer = null;
 
-    // Gentle Raag Yaman inspired notes (Sa, Ga, Pa, Ni, Re, Sa')
-    const scale = [261.63, 293.66, 329.63, 369.99, 392.0, 440.0, 493.88, 523.25];
-    const pattern = [0, 2, 4, 3, 2, 1, 0, 4, 5, 6, 7, 4, 2, 1];
+    // Lush Raag Yaman wedding melody (Santoor / Flute-like warm phrasing)
+    const notes = {
+      Sa: 261.63, Re: 293.66, Ga: 329.63, MaT: 369.99, Pa: 392.0,
+      Dha: 440.0, Ni: 493.88, Sa2: 523.25, Re2: 587.33, Ga2: 659.25,
+    };
+    const phrase = [
+      "Ni", "Re", "Ga", "MaT", "Pa", "Dha", "Ni", "Sa2",
+      "Ni", "Dha", "Pa", "MaT", "Ga", "Re", "Sa", "Ga",
+      "Pa", "Dha", "Sa2", "Re2", "Ga2", "Re2", "Sa2", "Ni",
+      "Dha", "Pa", "MaT", "Ga", "Re", "Ga", "Re", "Sa",
+    ];
     let step = 0;
 
-    function init() {
+    function initSynth() {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
       ctx = new AudioCtx();
@@ -138,16 +150,16 @@
       masterGain.gain.value = 0.0;
       masterGain.connect(ctx.destination);
 
-      // Soft warm Tanpura drone (Sa + Pa)
+      // Warm harmonic Tanpura bed (Sa - Pa - Sa)
       [130.81, 196.0, 261.63].forEach((freq, i) => {
         const osc = ctx.createOscillator();
         const g = ctx.createGain();
         const filter = ctx.createBiquadFilter();
-        osc.type = i === 0 ? "triangle" : "sine";
+        osc.type = i === 0 ? "sawtooth" : "triangle";
         osc.frequency.value = freq;
         filter.type = "lowpass";
-        filter.frequency.value = 520;
-        g.gain.value = i === 0 ? 0.08 : 0.04;
+        filter.frequency.value = i === 0 ? 320 : 480;
+        g.gain.value = i === 0 ? 0.09 : 0.06;
         osc.connect(filter);
         filter.connect(g);
         g.connect(masterGain);
@@ -156,44 +168,85 @@
     }
 
     function playPluck() {
-      if (!ctx || !isPlaying) return;
+      if (!ctx || !isPlaying || useMp3) return;
       const now = ctx.currentTime;
-      const noteFreq = scale[pattern[step % pattern.length]];
+      const key = phrase[step % phrase.length];
+      const noteFreq = notes[key] || 261.63;
       step++;
 
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(noteFreq, now);
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.exponentialRampToValueAtTime(0.065, now + 0.08);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
+      // Dual-voice warm Santoor/Flute tone (fundamental + soft octave harmonic)
+      [1, 2].forEach((mult, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        const lp = ctx.createBiquadFilter();
+        osc.type = i === 0 ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(noteFreq * mult, now);
+        lp.type = "lowpass";
+        lp.frequency.setValueAtTime(i === 0 ? 1800 : 1200, now);
 
-      osc.connect(g);
-      g.connect(masterGain);
-      osc.start(now);
-      osc.stop(now + 2.6);
+        const peak = i === 0 ? 0.28 : 0.08;
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(peak, now + 0.045);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+
+        osc.connect(lp);
+        lp.connect(g);
+        g.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + 1.45);
+      });
+    }
+
+    function playSynth() {
+      if (!ctx) initSynth();
+      if (!ctx) return;
+      if (ctx.state === "suspended") ctx.resume();
+      isPlaying = true;
+      masterGain.gain.cancelScheduledValues(ctx.currentTime);
+      masterGain.gain.setTargetAtTime(0.92, ctx.currentTime, 0.35);
+      if (!melodyTimer) {
+        playPluck();
+        melodyTimer = setInterval(playPluck, 620);
+      }
+      updateAudioUI(true);
     }
 
     return {
       play() {
-        if (!ctx) init();
-        if (!ctx) return;
-        if (ctx.state === "suspended") ctx.resume();
-        isPlaying = true;
-        masterGain.gain.cancelScheduledValues(ctx.currentTime);
-        masterGain.gain.setTargetAtTime(0.5, ctx.currentTime, 0.8);
-        if (!melodyTimer) {
-          playPluck();
-          melodyTimer = setInterval(playPluck, 2400);
+        // Try playing real MP3 synchronously inside the tap gesture
+        if (mp3 && !mp3Checked) {
+          mp3Checked = true;
+          mp3.volume = 1.0;
+          const p = mp3.play();
+          if (p && typeof p.then === "function") {
+            p.then(() => {
+              useMp3 = true;
+              isPlaying = true;
+              updateAudioUI(true);
+            }).catch(() => {
+              useMp3 = false;
+              playSynth();
+            });
+            return;
+          }
         }
-        updateAudioUI(true);
+        if (useMp3 && mp3) {
+          mp3.play().catch(() => {});
+          isPlaying = true;
+          updateAudioUI(true);
+          return;
+        }
+        playSynth();
       },
       pause() {
-        if (!ctx) return;
         isPlaying = false;
-        masterGain.gain.cancelScheduledValues(ctx.currentTime);
-        masterGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.4);
+        if (useMp3 && mp3) {
+          mp3.pause();
+        }
+        if (ctx && masterGain) {
+          masterGain.gain.cancelScheduledValues(ctx.currentTime);
+          masterGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.4);
+        }
         if (melodyTimer) {
           clearInterval(melodyTimer);
           melodyTimer = null;
@@ -296,7 +349,7 @@
           .map((hex) => `<i style="background:${hex}"></i>`)
           .join("");
         return `
-        <article class="jharokha-card reveal-on-scroll is-visible">
+        <article class="jharokha-card">
           <div class="ceremony-slot" data-ceremony-id="${ev.id}">
             <div class="ceremony-png-wrap"><img class="ceremony-png-img" src="assets/ceremony-${ev.id}.jpg" alt="${ev.id} illustration" loading="lazy" decoding="async" /></div>
           </div>
@@ -418,13 +471,25 @@
     const container = $("storyGallery");
     if (!container || !photos.length) return;
 
+    if (storySlideTimer) {
+      clearInterval(storySlideTimer);
+      storySlideTimer = null;
+    }
+
     storySlideIndex = storySlideIndex % photos.length;
-    const slidesHtml = photos
+    const cardsHtml = photos
       .map(
         (p, idx) => `
-      <div class="story-slide ${idx === storySlideIndex ? "is-active" : ""}" data-slide-idx="${idx}">
-        <img src="${p.src}" alt="${t(p.caption)}" loading="lazy" />
-      </div>`
+      <figure class="story-carousel-item ${idx === storySlideIndex ? "is-active" : ""}" data-cidx="${idx}">
+        <div class="story-carousel-img-box">
+          <img src="${p.src}" alt="${t(p.caption)}" loading="${idx === 0 ? "eager" : "lazy"}" decoding="async" />
+        </div>
+        <div class="story-carousel-divider" aria-hidden="true"><span></span><em>✦</em><span></span></div>
+        <figcaption class="story-carousel-meta">
+          <span class="story-tag">${t(p.tag)}</span>
+          <span class="story-caption-text">${t(p.caption)}</span>
+        </figcaption>
+      </figure>`
       )
       .join("");
 
@@ -435,74 +500,72 @@
       )
       .join("");
 
-    const cur = photos[storySlideIndex];
     container.innerHTML = `
-      <div class="story-slideshow">
-        <div class="story-slides-viewport" id="storyViewport">
-          ${slidesHtml}
-          <button type="button" class="story-nav-btn story-nav-btn--prev" id="storyPrevBtn" aria-label="Previous photo">‹</button>
-          <button type="button" class="story-nav-btn story-nav-btn--next" id="storyNextBtn" aria-label="Next photo">›</button>
+      <div class="story-carousel-wrap">
+        <button type="button" class="story-carousel-nav story-carousel-nav--prev" id="storyPrevBtn" aria-label="Previous photo">‹</button>
+        <div class="story-carousel-track" id="storyTrack">
+          ${cardsHtml}
         </div>
-        <div class="story-caption-bar">
-          <span class="story-tag" id="storyTag">${t(cur.tag)}</span>
-          <span class="story-caption-text" id="storyCaptionText">${t(cur.caption)}</span>
-        </div>
+        <button type="button" class="story-carousel-nav story-carousel-nav--next" id="storyNextBtn" aria-label="Next photo">›</button>
         <div class="story-dots">${dotsHtml}</div>
       </div>`;
 
-    const showSlide = (idx) => {
-      storySlideIndex = (idx + photos.length) % photos.length;
-      container.querySelectorAll(".story-slide").forEach((s, i) => {
-        s.classList.toggle("is-active", i === storySlideIndex);
-      });
-      container.querySelectorAll(".story-dot").forEach((d, i) => {
-        d.classList.toggle("is-active", i === storySlideIndex);
-      });
-      const active = photos[storySlideIndex];
-      $("storyTag").textContent = t(active.tag);
-      $("storyCaptionText").textContent = t(active.caption);
+    const track = $("storyTrack");
+    const items = Array.from(track.querySelectorAll(".story-carousel-item"));
+    const dots = Array.from(container.querySelectorAll(".story-dot"));
+
+    const setActiveVisual = (idx) => {
+      storySlideIndex = idx;
+      items.forEach((it, i) => it.classList.toggle("is-active", i === idx));
+      dots.forEach((d, i) => d.classList.toggle("is-active", i === idx));
     };
 
-    const restartAuto = () => {
-      if (storySlideTimer) clearInterval(storySlideTimer);
-      storySlideTimer = setInterval(() => showSlide(storySlideIndex + 1), 3800);
-    };
-
-    $("storyPrevBtn").addEventListener("click", () => {
-      showSlide(storySlideIndex - 1);
-      restartAuto();
-    });
-    $("storyNextBtn").addEventListener("click", () => {
-      showSlide(storySlideIndex + 1);
-      restartAuto();
-    });
-    container.querySelectorAll(".story-dot").forEach((dot) => {
-      dot.addEventListener("click", () => {
-        showSlide(Number(dot.dataset.dotIdx));
-        restartAuto();
-      });
-    });
-
-    // Touch swipe support for mobile
-    const vp = $("storyViewport");
-    let touchStartX = 0;
-    vp.addEventListener("touchstart", (e) => {
-      touchStartX = e.changedTouches[0].screenX;
-    }, { passive: true });
-    vp.addEventListener("touchend", (e) => {
-      const dx = e.changedTouches[0].screenX - touchStartX;
-      if (Math.abs(dx) > 40) {
-        showSlide(dx < 0 ? storySlideIndex + 1 : storySlideIndex - 1);
-        restartAuto();
+    const scrollToIdx = (idx) => {
+      const clamped = (idx + photos.length) % photos.length;
+      const target = items[clamped];
+      if (target) {
+        const left = target.offsetLeft - (track.clientWidth - target.clientWidth) / 2;
+        track.scrollTo({ left, behavior: "smooth" });
       }
-    }, { passive: true });
+      setActiveVisual(clamped);
+    };
 
-    // Click image to open fullscreen lightbox
-    container.querySelectorAll(".story-slide img").forEach((img, idx) => {
-      img.addEventListener("click", () => openLightbox(idx));
+    // Sync active dot & card scale natively during finger swipe (throttled with rAF)
+    let scrollRaf = null;
+    track.addEventListener(
+      "scroll",
+      () => {
+        if (scrollRaf) return;
+        scrollRaf = requestAnimationFrame(() => {
+          scrollRaf = null;
+          const center = track.scrollLeft + track.clientWidth / 2;
+          let bestIdx = 0;
+          let bestDist = Infinity;
+          items.forEach((it, i) => {
+            const ic = it.offsetLeft + it.clientWidth / 2;
+            const dist = Math.abs(ic - center);
+            if (dist < bestDist) {
+              bestDist = dist;
+              bestIdx = i;
+            }
+          });
+          setActiveVisual(bestIdx);
+        });
+      },
+      { passive: true }
+    );
+
+    $("storyPrevBtn").addEventListener("click", () => scrollToIdx(storySlideIndex - 1));
+    $("storyNextBtn").addEventListener("click", () => scrollToIdx(storySlideIndex + 1));
+    dots.forEach((dot) => {
+      dot.addEventListener("click", () => scrollToIdx(Number(dot.dataset.dotIdx)));
     });
 
-    restartAuto();
+    // Tap photo to open fullscreen lightbox
+    items.forEach((it, idx) => {
+      const img = it.querySelector("img");
+      if (img) img.addEventListener("click", () => openLightbox(idx));
+    });
   }
 
   /* ----------------------------------------------------------
@@ -1054,10 +1117,70 @@
   function armScrollAnimations() {
     if (scrollAnimationsArmed) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (typeof window.gsap === "undefined") return;
     scrollAnimationsArmed = true;
 
+    const isMobileTouch = !window.matchMedia("(pointer: fine)").matches;
+
+    // Armed on ALL devices for buttery 60fps ceremony card & inner cascade!
+    document.querySelectorAll(".jharokha-card").forEach((card) => {
+      card.classList.add("m-anim");
+    });
+
+    // ---------------------------------------------------------
+    // MOBILE 60FPS PATH: Pure GPU CSS transitions + single IO
+    // Zero GSAP main-thread frame drops on Android & iPhone!
+    // ---------------------------------------------------------
+    if (isMobileTouch || typeof window.gsap === "undefined") {
+      const addAnim = (selector, cls, staggerSec) => {
+        document.querySelectorAll(selector).forEach((el) => {
+          if (el.closest(".hero-section")) return;
+          el.classList.add(cls);
+          if (staggerSec && el.parentElement) {
+            const sibIdx = Array.from(el.parentElement.children).indexOf(el);
+            el.style.setProperty("--m-delay", `${Math.min(sibIdx * staggerSec, 0.28).toFixed(2)}s`);
+          }
+        });
+      };
+
+      addAnim(".gold-rule, .lotus-divider", "m-anim--rule", 0);
+      addAnim(".section-header .section-eyebrow, .section-header .gifts-sub, .section-header .section-sub-light, .section-header .story-blurb, .section-header .gifts-message", "m-anim", 0.06);
+      addAnim(".royal-scroll, .date-plaque, .story-slideshow, .hosp-card, #giftEnvStage, .compliments-card", "m-anim", 0);
+      addAnim(".lineage-card > *, .lineage-shloka, .lineage-intro", "m-anim", 0.05);
+      addAnim(".countdown-strip .cd-item", "m-anim", 0.05);
+      addAnim("#storyTimeline .timeline-item", "m-anim--slide-x", 0.08);
+      addAnim(".closing-caption > *", "m-anim", 0.08);
+
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-in");
+              io.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.08, rootMargin: "0px 0px -8% 0px" }
+      );
+      document.querySelectorAll(".m-anim, .m-anim--rule, .m-anim--slide-x").forEach((el) => io.observe(el));
+      return;
+    }
+
+    // ---------------------------------------------------------
+    // DESKTOP PATH: Full GSAP staggered timelines + pure GPU ceremony cascade
+    // ---------------------------------------------------------
     const gsap = window.gsap;
+    const cardIo = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-in");
+            cardIo.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.1, rootMargin: "0px 0px -8% 0px" }
+    );
+    document.querySelectorAll(".jharokha-card").forEach((c) => cardIo.observe(c));
 
     // Fires ONLY when element is genuinely visible inside the screen (-10% bottom margin)
     function onEnterScreen(el, callback) {
@@ -1150,16 +1273,7 @@
       });
     }
 
-    // All 5 Jharokha Ceremony Cards — arch glide + inner text cascade right on screen!
-    document.querySelectorAll(".jharokha-card").forEach((card) => {
-      const texts = card.querySelectorAll(".jharokha-title, .jharokha-date, .jharokha-time, .jharokha-venue, .jharokha-address, .dresscode-row, .jharokha-actions");
-      gsap.set(card, { y: 36, opacity: 0, scale: 0.97 });
-      gsap.set(texts, { y: 12, opacity: 0 });
-      onEnterScreen(card, (el) => {
-        gsap.to(el, { y: 0, opacity: 1, scale: 1, duration: 0.78, ease: "power3.out", clearProps: "transform,opacity" });
-        gsap.to(texts, { y: 0, opacity: 1, duration: 0.55, stagger: 0.06, delay: 0.14, ease: "power2.out", clearProps: "transform,opacity" });
-      });
-    });
+    // Ceremony cards handled by silky pure-GPU .jharokha-card.m-anim cascade above!
 
     // Hospitality Cards (Travel & Stay)
     document.querySelectorAll(".hosp-card").forEach((hc, idx) => {
