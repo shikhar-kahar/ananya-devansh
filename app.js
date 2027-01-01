@@ -394,7 +394,6 @@
       if ($("giftCardTitle")) $("giftCardTitle").textContent = t(D.gifts.cardTitle);
       if ($("giftCardMsg")) $("giftCardMsg").textContent = t(D.gifts.cardMessage);
       if ($("giftCardSign")) $("giftCardSign").textContent = t(D.gifts.cardSign);
-      if ($("envSealText")) $("envSealText").textContent = lang === "hi" ? "अ·दे" : "A&D";
     }
 
     // Aashirvaad / Wishes Wall
@@ -409,8 +408,8 @@
     $("noteText").textContent = t(D.compliments.note);
     $("noteSign").textContent = `— ${t(D.couple.brideFirst)} & ${t(D.couple.groomFirst)}`;
 
-    $("locationsBtnLabel").textContent = t(D.ui.locationsBtn);
-    $("calendarBtnLabel").textContent = t(D.ui.calendarBtn);
+    if ($("locationsBtnLabel")) $("locationsBtnLabel").textContent = t(D.ui.locationsBtn);
+    if ($("calendarBtnLabel")) $("calendarBtnLabel").textContent = t(D.ui.calendarBtn);
     if ($("rsvpBtnLabel")) $("rsvpBtnLabel").textContent = t(D.ui.rsvpBtn);
 
     // Closing
@@ -1420,18 +1419,24 @@
       });
     });
 
-    // Interactive Wax-Seal Blessing Envelope (Click to toggle open & close!)
+    // Interactive Wax-Seal Blessing Envelope (Rock-solid single-tap toggle on envelope, seal & hint!)
     const env = $("shagunEnvelope");
     const envStage = $("giftEnvStage");
     const tapHint = $("giftTapHint");
     if (env) {
-      const toggleEnv = () => {
+      let lastEnvToggle = 0;
+      const toggleEnv = (e) => {
+        if (e) e.stopPropagation();
+        const now = Date.now();
+        if (now - lastEnvToggle < 420) return;
+        lastEnvToggle = now;
         const isOpen = env.classList.toggle("is-open");
         env.setAttribute("aria-expanded", String(isOpen));
         if (envStage) envStage.classList.toggle("is-open", isOpen);
         if (tapHint) tapHint.classList.toggle("is-hidden", isOpen);
       };
       env.addEventListener("click", toggleEnv);
+      if (tapHint) tapHint.addEventListener("click", toggleEnv);
       env.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
@@ -1478,9 +1483,9 @@
     // Reveal date
     $("revealDateBtn").addEventListener("click", runDateReveal);
 
-    // Modals
-    $("openLocationsBtn").addEventListener("click", () => openModal("locationsModal"));
-    $("openCalendarBtn").addEventListener("click", () => openModal("calendarModal"));
+    // Modals (guarded safely since quick-actions row was removed)
+    if ($("openLocationsBtn")) $("openLocationsBtn").addEventListener("click", () => openModal("locationsModal"));
+    if ($("openCalendarBtn")) $("openCalendarBtn").addEventListener("click", () => openModal("calendarModal"));
     if ($("openRsvpBtn")) $("openRsvpBtn").addEventListener("click", () => openModal("rsvpModal"));
     $("downloadAllIcsBtn").addEventListener("click", () =>
       downloadICS(D.events, "ananya-devansh-wedding-all-events.ics")

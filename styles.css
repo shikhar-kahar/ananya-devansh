@@ -2403,17 +2403,29 @@ body.is-revealed .scroll-cue {
 }
 
 .hospitality-grid {
-  margin-top: 18px;
+  margin-top: 12px;
   display: grid;
-  gap: 14px;
+  gap: 0;
 }
 
 .hosp-card {
-  border: 1px solid rgba(176, 141, 79, 0.42);
-  background: var(--parchment);
-  padding: 20px 20px 22px;
-  border-radius: 10px;
+  border: none;
+  background: var(--parchment-light);
+  padding: 20px 16px 24px;
+  border-radius: 0;
   text-align: center;
+  box-shadow: none;
+}
+
+.hosp-card + .hosp-card {
+  border-top: 1px solid rgba(176, 141, 79, 0.28);
+  padding-top: 26px;
+}
+
+.hosp-card p {
+  max-width: 310px;
+  margin: 0 auto;
+  text-wrap: balance;
 }
 
 .hosp-art-wrap {
@@ -2504,7 +2516,7 @@ body.is-revealed .scroll-cue {
 }
 
 .gift-env-stage.is-open {
-  padding-top: 168px;
+  padding-top: 184px;
 }
 
 .gift-env {
@@ -2513,6 +2525,19 @@ body.is-revealed .scroll-cue {
   height: 178px;
   cursor: pointer;
   isolation: isolate;
+  touch-action: manipulation;
+}
+
+.genv-back,
+.genv-flap,
+.genv-front,
+.genv-seal {
+  pointer-events: none;
+}
+
+.genv-hint {
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
 .gift-env.is-open {
@@ -2530,56 +2555,68 @@ body.is-revealed .scroll-cue {
   box-shadow: 0 18px 36px rgba(43, 26, 22, 0.14);
 }
 
-/* Top flap: cleanly flips UP and sits BEHIND the message card */
+/* Top flap: closes AFTER card tucks inside; opens BEFORE card rises */
 .genv-flap {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  height: 112px;
+  height: 114px;
   z-index: 4;
   transform-origin: top center;
   transform: perspective(650px) rotateX(0deg);
   background: linear-gradient(180deg, #FCF7EC 0%, #EFE2C9 100%);
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   border-top: 1.5px solid var(--brass);
-  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1), z-index 0s 0.32s, background 0.5s ease;
+  filter: drop-shadow(0 2px 3px rgba(82, 16, 34, 0.14));
+  transition:
+    transform 0.55s cubic-bezier(0.4, 0, 0.2, 1) 0.35s,
+    z-index 0s 0.45s,
+    background 0.4s ease 0.35s;
 }
 
 .gift-env.is-open .genv-flap {
   transform: perspective(650px) rotateX(180deg);
   background: linear-gradient(180deg, #F0E0CD 0%, #E8D0BC 100%);
   z-index: 0;
+  transition:
+    transform 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0s,
+    z-index 0s 0.28s,
+    background 0.45s ease 0s;
 }
 
-/* Keepsake message card: rises FULLY above the envelope, 100% legible */
+/* Keepsake message card: ALWAYS stays INSIDE pocket (z-index: 2 < front z-index: 3) during slide! */
 .genv-card {
   position: absolute;
   left: 14px;
   right: 14px;
-  bottom: 12px;
-  height: 190px;
+  bottom: 14px;
+  height: 170px;
   z-index: 2;
   padding: 6px;
   border-radius: 6px;
   background: linear-gradient(180deg, #FFFDF8 0%, #F7EFE1 100%);
   border: 1px solid var(--brass);
   opacity: 0;
-  transform: translateY(16px);
+  transform: translateY(0);
   pointer-events: none;
+  /* Closing transition: immediately tucks smoothly INSIDE before flap closes */
   transition:
-    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.28s,
-    opacity 0.45s ease 0.25s,
-    box-shadow 0.6s ease 0.28s,
-    z-index 0s 0.42s;
+    transform 0.45s cubic-bezier(0.4, 0, 0.2, 1) 0s,
+    opacity 0.28s ease 0.18s,
+    box-shadow 0.3s ease 0s;
 }
 
 .gift-env.is-open .genv-card {
-  z-index: 6;
   opacity: 1;
   pointer-events: auto;
-  transform: translateY(-148px);
-  box-shadow: 0 22px 44px rgba(82, 16, 34, 0.16);
+  transform: translateY(-168px);
+  box-shadow: 0 18px 36px rgba(82, 16, 34, 0.16);
+  /* Opening transition: waits briefly for flap to flip behind, then glides UP cleanly */
+  transition:
+    transform 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.28s,
+    opacity 0.35s ease 0.28s,
+    box-shadow 0.55s ease 0.28s;
 }
 
 .genv-card-inner {
@@ -2621,46 +2658,66 @@ body.is-revealed .scroll-cue {
   color: var(--maroon);
 }
 
-/* Front pocket fold */
+/* Front pocket fold — exact clip-path polygon meets flap tip (0px gap!) */
+.genv-flap-edge,
+.genv-front-creases {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: block;
+}
+
 .genv-front {
   position: absolute;
   inset: 0;
   z-index: 3;
   pointer-events: none;
   border-radius: 0 0 6px 6px;
-  background:
-    linear-gradient(33deg, #FBF4E7 49.5%, rgba(176, 141, 79, 0.35) 50%, transparent 50.5%),
-    linear-gradient(-33deg, #F6ECDC 49.5%, rgba(176, 141, 79, 0.35) 50%, transparent 50.5%);
-  background-size: 50.2% 100%;
-  background-position: left bottom, right bottom;
-  background-repeat: no-repeat;
-  border-bottom: 1px solid rgba(176, 141, 79, 0.55);
-  border-left: 1px solid rgba(176, 141, 79, 0.45);
-  border-right: 1px solid rgba(176, 141, 79, 0.45);
+  clip-path: polygon(0 0, 50% 64%, 100% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, #FBF4E7 0%, #EFE2CB 100%);
+  border-bottom: 1px solid rgba(176, 141, 79, 0.65);
+  border-left: 1px solid rgba(176, 141, 79, 0.55);
+  border-right: 1px solid rgba(176, 141, 79, 0.55);
 }
 
-/* Embossed Royal Maroon Wax Seal */
+/* Organic matte hand-pressed burgundy wax seal (no glossy plastic highlight!) */
 .genv-seal {
   position: absolute;
   left: 50%;
-  top: 102px;
-  width: 50px;
+  top: 108px;
+  width: 52px;
   height: 50px;
-  margin-left: -25px;
+  margin-left: -26px;
   margin-top: -25px;
-  border-radius: 50%;
+  border-radius: 47% 53% 49% 51% / 52% 46% 54% 48%;
   z-index: 5;
-  background: radial-gradient(circle at 35% 30%, #7C1E38 0%, #521022 62%, #330815 100%);
-  border: 2px solid rgba(212, 180, 117, 0.7);
-  box-shadow: 0 6px 14px rgba(43, 10, 22, 0.35), inset 0 2px 5px rgba(255, 225, 190, 0.25);
+  background: radial-gradient(circle at 42% 42%, #722033 0%, #581425 58%, #3F0D1A 100%);
+  border: 1.5px solid rgba(176, 141, 79, 0.45);
+  box-shadow:
+    inset 0 0 0 4px rgba(63, 13, 26, 0.55),
+    inset 0 0 0 5px rgba(212, 180, 117, 0.22),
+    inset 0 2px 4px rgba(0, 0, 0, 0.32),
+    0 3px 7px rgba(43, 10, 22, 0.28);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--brass-pale);
+  color: rgba(236, 218, 178, 0.92);
   font-family: var(--font-editorial);
   font-style: italic;
-  font-size: 0.9rem;
-  transition: opacity 0.3s ease, transform 0.35s ease;
+  font-size: 0.88rem;
+  letter-spacing: 0.03em;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 232, 198, 0.14);
+  transition: opacity 0.28s ease, transform 0.32s ease;
+}
+
+.seal-lotus-icon {
+  width: 26px;
+  height: 26px;
+  display: block;
+  color: rgba(236, 218, 178, 0.92);
+  filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, 0.42));
 }
 
 .gift-env.is-open .genv-seal {
@@ -2912,17 +2969,17 @@ body.is-revealed .scroll-cue {
    7. COMPLIMENTS, NOTE & QUICK ACTIONS
    ============================================================ */
 .compliments-section {
-  padding: 26px 20px 48px;
+  padding: 18px 20px 52px;
   background: var(--parchment-light);
 }
 
 .compliments-card {
-  border: 1px solid var(--brass);
-  background: linear-gradient(180deg, #FCF8F0 0%, #F5EADA 100%);
-  padding: 32px 22px 28px;
+  border: none;
+  background: transparent;
+  padding: 20px 10px 10px;
   text-align: center;
-  border-radius: 14px;
-  box-shadow: inset 0 0 0 5px #FCF8F0, inset 0 0 0 6px rgba(176, 141, 79, 0.35);
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .compliments-list {
@@ -3018,18 +3075,18 @@ body.is-revealed .scroll-cue {
   height: 320px;
   object-fit: cover;
   display: block;
-  filter: brightness(0.78) saturate(0.9);
+  filter: brightness(0.96) saturate(1.05);
 }
 
 .closing-gradient {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(59, 10, 24, 0.2) 0%, rgba(59, 10, 24, 0.85) 100%);
+  background: linear-gradient(180deg, rgba(20, 12, 22, 0.0) 0%, rgba(20, 12, 22, 0.08) 48%, rgba(28, 12, 22, 0.44) 100%);
 }
 
 .closing-caption {
   position: absolute;
-  bottom: 26px;
+  bottom: 48px;
   left: 20px;
   right: 20px;
   text-align: center;
@@ -3050,8 +3107,8 @@ body.is-revealed .scroll-cue {
   margin-top: 6px;
   font-family: var(--font-editorial);
   font-style: italic;
-  font-size: 1.05rem;
-  letter-spacing: 0.06em;
+  font-size: 0.95rem;
+  letter-spacing: 0.05em;
   color: var(--brass-pale);
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.4);
 }
