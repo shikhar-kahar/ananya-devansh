@@ -43,79 +43,79 @@ window.INVITE_DATA = {
     tapLabel: { en: "Tap to Open", hi: "आमंत्रण खोलें" },
   },
 
-  // Family Lineage (Unrolled Royal Scroll)
+  // Family Lineage (Minimal editorial print-card style)
   lineage: {
-    heading: { en: "With the Blessings of Our Elders", hi: "बड़ों के आशीर्वाद सहित" },
+    heading: { en: "With Elders' Blessings", hi: "बड़ों के आशीर्वाद सहित" },
     sub: {
-      en: "Requesting the honour of your gracious presence at the wedding celebrations of",
-      hi: "आपके स्नेहपूर्ण सान्निध्य एवं शुभाशीष की कामना के साथ",
+      en: "",
+      hi: "",
     },
     groom: {
       honorific: { en: "Chi.", hi: "चि." },
       name: { en: "Devansh Singhania", hi: "देवांश सिंघानिया" },
       parents: {
-        en: "Son of Mrs. Meenakshi & Mr. Rajesh Singhania",
-        hi: "सुपुत्र श्रीमती मीनाक्षी एवं श्री राजेश सिंघानिया",
+        en: "S/o Meenakshi & Rajesh Singhania",
+        hi: "सुपुत्र मीनाक्षी एवं राजेश सिंघानिया",
       },
       grandparents: {
-        en: "Grandson of Late Smt. Savitri Devi & Shri Harishankar Singhania",
-        hi: "पौत्र स्व. श्रीमती सावित्री देवी एवं श्री हरिशंकर सिंघानिया",
+        en: "Grandson of Late Savitri Devi & Harishankar Singhania",
+        hi: "पौत्र स्व. सावित्री देवी एवं हरिशंकर सिंघानिया",
       },
-      city: { en: "Jaipur, Rajasthan", hi: "जयपुर, राजस्थान" },
+      city: { en: "Jaipur", hi: "जयपुर" },
     },
     bride: {
       honorific: { en: "Kum.", hi: "कु." },
       name: { en: "Ananya Malhotra", hi: "अनन्या मल्होत्रा" },
       parents: {
-        en: "Daughter of Mrs. Sunita & Mr. Arvind Malhotra",
-        hi: "सुपुत्री श्रीमती सुनीता एवं श्री अरविंद मल्होत्रा",
+        en: "D/o Sunita & Arvind Malhotra",
+        hi: "सुपुत्री सुनीता एवं अरविंद मल्होत्रा",
       },
       grandparents: {
-        en: "Granddaughter of Smt. Kamala Devi & Late Shri Mohanlal Malhotra",
-        hi: "पौत्री श्रीमती कमला देवी एवं स्व. श्री मोहनलाल मल्होत्रा",
+        en: "Granddaughter of Kamala Devi & Late Mohanlal Malhotra",
+        hi: "पौत्री कमला देवी एवं स्व. मोहनलाल मल्होत्रा",
       },
-      city: { en: "Udaipur, Rajasthan", hi: "उदयपुर, राजस्थान" },
+      city: { en: "Udaipur", hi: "उदयपुर" },
     },
   },
 
-  // Our Story Gallery (using cohesive warm-film generated portraits)
+  // Our Story Gallery (Minimal copy)
   story: {
     heading: { en: "Our Story", hi: "हमारी कहानी" },
     blurb: {
-      en: "From a rainy evening conversation over filter coffee in Jaipur to sunlit mornings by Lake Pichola — every little moment gently led us home to each other.",
-      hi: "जयपुर की एक बरसाती शाम की चाय से लेकर पिछोला झील की सुनहरी सुबहों तक — हर छोटा लम्हा हमें धीरे-धीरे एक-दूसरे के करीब ले आया।",
+      en: "Jaipur coffee to Udaipur sunsets.",
+      hi: "जयपुर की शाम से उदयपुर के संग।",
     },
     photos: [
       {
         src: "assets/story-1.jpg",
         tag: { en: "#firstwalk", hi: "#पहलीमुलाकात" },
         caption: {
-          en: "Every little moment led us here",
-          hi: "हर छोटा लम्हा हमें करीब ले आया",
+          en: "Where it began",
+          hi: "जहाँ से शुरू हुआ",
         },
       },
       {
         src: "assets/story-2.jpg",
         tag: { en: "#together", hi: "#साथसदा" },
         caption: {
-          en: "Laughter, warmth & endless talks",
-          hi: "हँसी, अपनापन और अनगिनत बातें",
+          en: "Endless laughter",
+          hi: "ढेर सारी हँसी",
         },
       },
       {
         src: "assets/story-3.jpg",
         tag: { en: "#whenweknew", hi: "#जबदिलनेकहा" },
         caption: {
-          en: "Two hearts, one journey",
-          hi: "दो दिल, एक खूबसूरत सफ़र",
+          en: "Two hearts, one path",
+          hi: "दो दिल, एक सफ़र",
         },
       },
       {
         src: "assets/story-4.jpg",
         tag: { en: "#foreverbegins", hi: "#हमेशाकेलिए" },
         caption: {
-          en: "Counting down to forever",
-          hi: "शुभ विवाह की ओर एक नया अध्याय",
+          en: "Forever starts",
+          hi: "नया अध्याय",
         },
       },
     ],
@@ -124,32 +124,32 @@ window.INVITE_DATA = {
         year: "2023",
         title: { en: "First Hello", hi: "पहली मुलाकात" },
         text: {
-          en: "A rainy evening conversation over coffee in Jaipur",
-          hi: "जयपुर की बरसाती शाम और पहली लंबी बातचीत",
+          en: "Coffee in Jaipur",
+          hi: "जयपुर की पहली शाम",
         },
       },
       {
         year: "2024",
-        title: { en: "First Trip Together", hi: "पहला सफ़र" },
+        title: { en: "First Trip", hi: "पहला सफ़र" },
         text: {
-          en: "Sunsets by Lake Pichola & endless laughter",
-          hi: "पिछोला झील के सूर्यास्त और ढेर सारी हँसी",
+          en: "Lake Pichola sunsets",
+          hi: "पिछोला के सूर्यास्त",
         },
       },
       {
         year: "2025",
         title: { en: "The Roka", hi: "शुभ रोका" },
         text: {
-          en: "Two families united with blessings & sweets",
-          hi: "बड़ों के आशीर्वाद से दो परिवार एक हुए",
+          en: "Two families united",
+          hi: "दो परिवार एक हुए",
         },
       },
       {
         year: "2027",
         title: { en: "Shubh Vivaah", hi: "शुभ विवाह" },
         text: {
-          en: "Forever begins in Udaipur · 14 February",
-          hi: "उदयपुर में सात फेरों का पावन बंधन · 14 फरवरी",
+          en: "Udaipur · 14 Feb",
+          hi: "उदयपुर · 14 फरवरी",
         },
       },
     ],
@@ -270,73 +270,72 @@ window.INVITE_DATA = {
     },
   ],
 
-  // Travel & Stay Hospitality
+  // Travel & Stay Hospitality (Minimal)
   hospitality: {
     heading: { en: "Travel & Stay", hi: "यात्रा एवं आवास" },
     travel: {
       title: { en: "Getting There", hi: "कैसे पहुँचें" },
       text: {
-        en: "Maharana Pratap Airport (UDR) is 35 minutes from Lake Pichola. Udaipur City Railway Station is 15 minutes away. Chauffeur pickups will be arranged on request.",
-        hi: "महाराणा प्रताप एयरपोर्ट (UDR) से पिछोला झील 35 मिनट और उदयपुर सिटी रेलवे स्टेशन से 15 मिनट की दूरी पर है। अनुरोध पर गाड़ी की व्यवस्था रहेगी।",
+        en: "Airport 35 min · Station 15 min. Pickups on request.",
+        hi: "एयरपोर्ट 35 मि. · स्टेशन 15 मि.।",
       },
     },
     stay: {
-      title: { en: "Where to Stay", hi: "ठहरने की व्यवस्था" },
+      title: { en: "Where to Stay", hi: "आवास" },
       text: {
-        en: "A family room block has been reserved at Chunda Palace and Fateh Prakash Palace for 13–15 February. Kindly confirm your arrival dates via RSVP.",
-        hi: "13 से 15 फरवरी के लिए चुण्डा पैलेस एवं फतेह प्रकाश पैलेस में कमरों की व्यवस्था की गई है। कृपया RSVP द्वारा अपने आगमन की तिथि सूचित करें।",
+        en: "Chunda & Fateh Prakash Palace · 13–15 Feb.",
+        hi: "चुण्डा एवं फतेह प्रकाश पैलेस · 13–15 फरवरी।",
       },
     },
   },
 
-  // Gifts / Blessing Envelope (Interactive Wax-Seal Envelope with heartfelt message)
+  // Gifts / Blessing Envelope (Interactive Wax-Seal Envelope with short note)
   gifts: {
-    heading: { en: "Gifts", hi: "स्नेह एवं आशीर्वाद" },
+    heading: { en: "Gifts", hi: "स्नेह" },
     subheading: {
-      en: "Your presence is the greatest gift",
-      hi: "आपकी उपस्थिति ही सबसे अनमोल उपहार है",
+      en: "Your presence is our gift",
+      hi: "आपकी उपस्थिति ही उपहार है",
     },
     message: {
-      en: "Tap the wax seal below to open a little note from us.",
-      hi: "हमारा एक छोटा-सा संदेश पढ़ने के लिए नीचे लगी मुहर पर टैप करें।",
+      en: "",
+      hi: "",
     },
-    tapPrompt: { en: "Tap the seal", hi: "मुहर पर टैप करें" },
-    cardTitle: { en: "With Love & Gratitude", hi: "सप्रेम एवं आभार" },
+    tapPrompt: { en: "Tap the seal", hi: "टैप करें" },
+    cardTitle: { en: "With Love", hi: "सप्रेम" },
     cardMessage: {
-      en: "Your blessings and presence are the greatest gift we could ever ask for.",
-      hi: "आपका आशीर्वाद और स्नेहपूर्ण उपस्थिति ही हमारे लिए सबसे अनमोल उपहार है।",
+      en: "Your blessings are the greatest gift.",
+      hi: "आपका आशीर्वाद ही सबसे अनमोल उपहार है।",
     },
     cardSign: { en: "— Ananya & Devansh", hi: "— अनन्या एवं देवांश" },
   },
 
-  // Compliments & Personal Note
+  // Compliments & Personal Note (Minimal)
   compliments: {
-    heading: { en: "With Best Compliments From", hi: "दर्शनाभिलाषी" },
+    heading: { en: "Best Compliments", hi: "दर्शनाभिलाषी" },
     groups: [
       { en: "Malhotra & Singhania Parivar", hi: "मल्होत्रा एवं सिंघानिया परिवार" },
-      { en: "Chacha-Chachi, Tau-Tai, Bua-Fufaji & Mama-Mami", hi: "चाचा-चाची, ताऊ-ताई, बुआ-फूफाजी एवं मामा-मामी" },
-      { en: "Awaiting with smiles: Kabir, Rohan, Tara & Aarav", hi: "बाल स्वागतकर्ता: कबीर, रोहन, तारा एवं आरव" },
+      { en: "Kabir, Rohan, Tara & Aarav", hi: "कबीर, रोहन, तारा एवं आरव" },
     ],
-    noteHeading: { en: "A Note From Us", hi: "हमारी ओर से" },
+    noteHeading: { en: "A Note", hi: "संदेश" },
     note: {
-      en: "Your presence and blessings mean the world to us. No gifts are expected — just bring your warmth, your laughter, and your dancing shoes to Udaipur!",
-      hi: "आपकी उपस्थिति और आशीर्वाद ही हमारे लिए सबसे अनमोल उपहार है। बस अपने स्नेह, मुस्कान और उत्साह के साथ उदयपुर पधारें!",
+      en: "Just bring your warmth, smiles & blessings.",
+      hi: "बस अपना स्नेह, मुस्कान और आशीर्वाद साथ लाएँ।",
     },
   },
 
   // UI Dictionary (English & Hindi)
   ui: {
     revealHeading: { en: "Save the Date", hi: "शुभ तिथि" },
-    revealButton: { en: "Reveal the Date", hi: "शुभ तिथि देखें" },
+    revealButton: { en: "Reveal", hi: "तिथि देखें" },
     revealedNote: {
-      en: "Mark your calendars for our wedding day",
-      hi: "हमारे शुभ विवाह का पावन दिन",
+      en: "14 February 2027 · Udaipur",
+      hi: "14 फरवरी 2027 · उदयपुर",
     },
-    scrollHint: { en: "Scroll to explore", hi: "नीचे स्क्रॉल करें" },
-    ceremoniesHeading: { en: "The Celebrations", hi: "वैवाहिक कार्यक्रम" },
+    scrollHint: { en: "Scroll", hi: "स्क्रॉल करें" },
+    ceremoniesHeading: { en: "Celebrations", hi: "कार्यक्रम" },
     ceremoniesSub: {
-      en: "Five joyful gatherings under the Udaipur sky",
-      hi: "उदयपुर के पावन आँगन में पाँच मांगलिक उत्सव",
+      en: "13 – 15 February 2027",
+      hi: "13 – 15 फरवरी 2027",
     },
     viewMap: { en: "View Map", hi: "मानचित्र देखें" },
     addCal: { en: "Calendar", hi: "कैलेंडर" },

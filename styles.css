@@ -1229,6 +1229,31 @@ body.is-revealed .scroll-cue {
   display: none !important;
 }
 
+/* Delicate Golden Night-Sky Fireworks Canvas (upper sky only, zero lag) */
+.hero-fireworks {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 52%;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 76%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 76%, transparent 100%);
+}
+
+.hero-section.is-fireworks-on .hero-fireworks,
+body.is-revealed .hero-fireworks {
+  opacity: 1;
+}
+
+.lineage-intro:empty,
+.gifts-message:empty {
+  display: none;
+}
+
 /* Clean Tap-to-Begin Overlay directly over sunny mandap */
 .hero-tap-prompt {
   position: absolute;
@@ -2364,11 +2389,85 @@ body.is-revealed .scroll-cue {
   border: 1px solid rgba(43, 26, 22, 0.25);
 }
 
+/* Refined icon-only ceremony meta lines & circular action buttons */
+.jharokha-meta-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.jharokha-venue-link {
+  text-decoration: none;
+  color: var(--ink);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.jharokha-venue-link span {
+  border-bottom: 1px solid rgba(176, 141, 79, 0.45);
+  padding-bottom: 1px;
+  transition: border-color 0.2s ease;
+}
+
+.jharokha-venue-link:hover,
+.jharokha-venue-link:active {
+  color: var(--maroon);
+}
+
+.jharokha-venue-link:hover span {
+  border-bottom-color: var(--maroon);
+}
+
+.jharokha-venue-link .meta-ico {
+  color: var(--maroon);
+}
+
+.meta-ico {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--brass);
+}
+
+.btn-icon-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--brass);
+  background: rgba(252, 248, 240, 0.8);
+  color: var(--maroon);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.btn-icon-circle svg {
+  width: 18px;
+  height: 18px;
+}
+
+.btn-icon-circle:hover,
+.btn-icon-circle:active {
+  background: var(--maroon);
+  color: var(--parchment-light);
+  border-color: var(--maroon);
+  transform: translateY(-1px);
+}
+
+.scroll-cue-chevrons {
+  width: 24px;
+  height: 24px;
+}
+
 .jharokha-actions {
   margin-top: 16px;
   display: flex;
   justify-content: center;
-  gap: 10px;
+  gap: 14px;
 }
 
 .btn-chip {

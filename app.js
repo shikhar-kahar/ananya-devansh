@@ -211,8 +211,116 @@
       updateAudioUI(true);
     }
 
+    let sfxCtx = null;
+    function ensureSfxCtx() {
+      if (ctx) return ctx;
+      if (!sfxCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) sfxCtx = new AudioCtx();
+      }
+      if (sfxCtx && sfxCtx.state === "suspended") sfxCtx.resume().catch(() => {});
+      return sfxCtx;
+    }
+
+    // Reusable noise buffer for realistic fireworks SFX (launch whoosh, boom & crackle)
+    let noiseBuffer = null;
+    function getNoiseBuffer(ac) {
+      if (noiseBuffer && noiseBuffer.sampleRate === ac.sampleRate) return noiseBuffer;
+      const len = Math.floor(ac.sampleRate * 1.4);
+      const buf = ac.createBuffer(1, len, ac.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      noiseBuffer = buf;
+      return buf;
+    }
+
+    function playFwSfx(type) {
+      if (!isPlaying) return;
+      const ac = ensureSfxCtx();
+      if (!ac) return;
+      if (ac.state === "suspended") ac.resume().catch(() => {});
+      const now = ac.currentTime;
+
+      if (type === "launch") {
+        const src = ac.createBufferSource();
+        src.buffer = getNoiseBuffer(ac);
+        const bp = ac.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.setValueAtTime(340, now);
+        bp.frequency.exponentialRampToValueAtTime(1450, now + 0.55);
+        bp.Q.value = 2.4;
+        const g = ac.createGain();
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.exponentialRampToValueAtTime(0.22, now + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+        src.connect(bp);
+        bp.connect(g);
+        g.connect(ac.destination);
+        src.start(now);
+        src.stop(now + 0.6);
+      } else if (type === "burst") {
+        // Warm punchy sky boom
+        const osc = ac.createOscillator();
+        const og = ac.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(135, now);
+        osc.frequency.exponentialRampToValueAtTime(36, now + 0.38);
+        og.gain.setValueAtTime(0.001, now);
+        og.gain.exponentialRampToValueAtTime(0.45, now + 0.015);
+        og.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+        osc.connect(og);
+        og.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.48);
+
+        // Full air-burst noise tail
+        const src = ac.createBufferSource();
+        src.buffer = getNoiseBuffer(ac);
+        const lp = ac.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.setValueAtTime(1850, now);
+        lp.frequency.exponentialRampToValueAtTime(280, now + 0.78);
+        const g = ac.createGain();
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.exponentialRampToValueAtTime(0.36, now + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+        src.connect(lp);
+        lp.connect(g);
+        g.connect(ac.destination);
+        src.start(now);
+        src.stop(now + 0.88);
+      } else if (type === "crackle") {
+        // Crisp distant sparkle pops
+        for (let k = 0; k < 4; k++) {
+          const t0 = now + k * 0.08 + Math.random() * 0.07;
+          const src = ac.createBufferSource();
+          src.buffer = getNoiseBuffer(ac);
+          const hp = ac.createBiquadFilter();
+          hp.type = "bandpass";
+          hp.frequency.value = 2400 + Math.random() * 1800;
+          hp.Q.value = 1.6;
+          const g = ac.createGain();
+          g.gain.setValueAtTime(0.001, t0);
+          g.gain.exponentialRampToValueAtTime(0.16, t0 + 0.008);
+          g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.075);
+          src.connect(hp);
+          hp.connect(g);
+          g.connect(ac.destination);
+          src.start(t0);
+          src.stop(t0 + 0.085);
+        }
+      }
+    }
+
     return {
+      playSfx(type) {
+        playFwSfx(type);
+      },
       play() {
+        // Always unlock Web Audio SFX context synchronously inside the user tap gesture!
+        ensureSfxCtx();
         // Try playing real MP3 synchronously inside the tap gesture
         if (mp3 && !mp3Checked) {
           mp3Checked = true;
@@ -287,7 +395,7 @@
 
     // HUD
     if ($("hudMonogram")) $("hudMonogram").textContent = t(D.couple.monogram);
-    $("langToggleText").textContent = lang === "en" ? "हिं" : "EN";
+    if ($("langToggleText")) $("langToggleText").textContent = lang === "en" ? "हिं" : "EN";
 
     // Hero
     $("heroInvocation").textContent = D.opening.invocation;
@@ -295,7 +403,7 @@
     $("heroGroom").textContent = t(D.couple.groomFirst);
     $("heroDateRange").textContent = t(D.couple.dateRange);
     $("heroCity").textContent = t(D.couple.city);
-    $("scrollHintText").textContent = t(D.ui.scrollHint);
+    if ($("scrollHintText")) $("scrollHintText").textContent = t(D.ui.scrollHint);
 
     // Lineage Scroll
     $("lineageHeading").textContent = t(D.lineage.heading);
@@ -343,10 +451,16 @@
     $("ceremoniesHeading").textContent = t(D.ui.ceremoniesHeading);
     $("ceremoniesSub").textContent = t(D.ui.ceremoniesSub);
     // Direct fast JPEG render (no extra HEAD requests per card on mobile!)
+    const iconPin = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s6.5-5.6 6.5-10.2A6.5 6.5 0 1 0 5.5 10.8C5.5 15.4 12 21 12 21Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="10.5" r="2.2" stroke="currentColor" stroke-width="1.4"/></svg>`;
+    const iconCal = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.2" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 9.8h17M8 3.2v3.4M16 3.2v3.4M12 13v4.4M9.8 15.2h4.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+    const iconClock = `<svg class="meta-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.5"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const iconCalSm = `<svg class="meta-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M4 10h16M8.5 3.5v3M15.5 3.5v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+    const iconVenueSm = `<svg class="meta-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20.5s5.8-5 5.8-9.2a5.8 5.8 0 1 0-11.6 0c0 4.2 5.8 9.2 5.8 9.2Z" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="11" r="1.9" stroke="currentColor" stroke-width="1.4"/></svg>`;
+
     $("eventsList").innerHTML = D.events
       .map((ev) => {
         const swatches = ev.dressCode.swatches
-          .map((hex) => `<i style="background:${hex}"></i>`)
+          .map((hex) => `<i style="background:${hex}" title="${t(ev.dressCode.label)}"></i>`)
           .join("");
         return `
         <article class="jharokha-card">
@@ -354,19 +468,10 @@
             <div class="ceremony-png-wrap"><img class="ceremony-png-img" src="assets/ceremony-${ev.id}.jpg" alt="${ev.id} illustration" loading="lazy" decoding="async" /></div>
           </div>
           <h3 class="jharokha-title">${t(ev.title)}</h3>
-          <p class="jharokha-date">${t(ev.date)}</p>
-          <p class="jharokha-time">${t(ev.time)}</p>
+          <p class="jharokha-date jharokha-meta-line">${iconCalSm}<span>${t(ev.date)}</span></p>
+          <p class="jharokha-time jharokha-meta-line">${iconClock}<span>${t(ev.time)}</span></p>
           <div class="jharokha-divider"></div>
-          <p class="jharokha-venue">${t(ev.venue)}</p>
-          <p class="jharokha-address">${ev.address}</p>
-          <div class="dresscode-row">
-            <span class="swatch-dots">${swatches}</span>
-            <span>${t(D.ui.dressCode)}: ${t(ev.dressCode.label)}</span>
-          </div>
-          <div class="jharokha-actions">
-            <a class="btn-chip" href="${ev.mapUrl}" target="_blank" rel="noopener">${t(D.ui.viewMap)} ↗</a>
-            <button type="button" class="btn-chip" data-ics-id="${ev.id}">+ ${t(D.ui.addCal)}</button>
-          </div>
+          <a class="jharokha-venue jharokha-meta-line jharokha-venue-link" href="${ev.mapUrl}" target="_blank" rel="noopener" aria-label="${t(ev.venue)} — ${t(D.ui.viewMap)}" title="${t(D.ui.viewMap)}">${iconVenueSm}<span>${t(ev.venue)}</span></a>
         </article>`;
       })
       .join("");
@@ -966,9 +1071,10 @@
 
     const hero = $("top");
     if (hero) {
-      hero.classList.remove("is-sunset", "is-night");
+      hero.classList.remove("is-sunset", "is-night", "is-fireworks-on");
       hero.classList.add("is-day");
     }
+    if (fireworksController) fireworksController.stop();
 
     document.body.classList.remove("is-revealed");
     document.body.classList.add("is-locked");
@@ -1004,7 +1110,20 @@
       vid.playsInline = true;
       vid.currentTime = 0;
       vid.classList.add("is-playing");
+      // Trigger fireworks right when the fire ignites in the video (~1.1s mark)!
+      let fwStartedForVideo = false;
+      const triggerFireworks = () => {
+        if (fwStartedForVideo) return;
+        fwStartedForVideo = true;
+        hero.classList.add("is-fireworks-on");
+        const fw = initNightFireworks();
+        if (fw) fw.start();
+      };
+      vid.ontimeupdate = () => {
+        if (vid.currentTime >= 1.1) triggerFireworks();
+      };
       vid.onended = () => {
+        triggerFireworks();
         unlockScrollWithLenis();
       };
       const playPromise = vid.play();
@@ -1028,7 +1147,9 @@
       hero.classList.remove("is-day");
       hero.classList.add("is-sunset");
       mandapTimer1 = setTimeout(() => {
-        hero.classList.add("is-night");
+        hero.classList.add("is-night", "is-fireworks-on");
+        const fw = initNightFireworks();
+        if (fw) fw.start();
       }, 1150);
       mandapTimer2 = setTimeout(() => {
         unlockScrollWithLenis();
@@ -1316,9 +1437,434 @@
     }
   }
 
+  /* ----------------------------------------------------------
+     Cinema-Grade Royal Wedding Fireworks (60fps Canvas)
+     Pre-baked glow sprites + 3 authentic shell types:
+       1. Kamuro / Golden Weeping Willow (with end-of-life glitter strobe)
+       2. Double-Ring Royal Chrysanthemum (gold outer + rose/amber inner)
+       3. Shimmering Brocade Crown (thick slow-falling luminous gold)
+     Auto-pauses offscreen for zero mobile battery drain!
+     ---------------------------------------------------------- */
+  let fireworksController = null;
+
+  function initNightFireworks() {
+    if (fireworksController) return fireworksController;
+    const canvas = $("heroFireworks");
+    if (!canvas || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
+    const ctx = canvas.getContext("2d");
+    let w = 0;
+    let h = 0;
+    let rafId = null;
+    let launchTimers = [];
+    let active = false;
+    let inView = true;
+    const MAX_SPARKS = 180;
+    const sparks = [];
+    const glitters = [];
+    const rockets = [];
+    const flashes = [];
+    let lastTs = 0;
+
+    // Warm heritage palettes tuned for dusk/twilight sky over Udaipur
+    const THEMES = [
+      { name: "gold",      core: "255, 252, 232", mid: "255, 206, 98",  glow: "238, 148, 42"  },
+      { name: "champagne", core: "255, 248, 226", mid: "248, 214, 152", glow: "222, 168, 96"  },
+      { name: "rose",      core: "255, 240, 234", mid: "246, 166, 144", glow: "212, 98, 92"   },
+      { name: "amber",     core: "255, 246, 212", mid: "255, 176, 72",  glow: "220, 102, 28"  },
+    ];
+
+    // Pre-bake soft radial glow sprites once -> gorgeous bloom + blazing 60fps mobile speed!
+    function makeGlowSprite(coreRgb, glowRgb) {
+      const size = 64;
+      const off = document.createElement("canvas");
+      off.width = size;
+      off.height = size;
+      const octx = off.getContext("2d");
+      const g = octx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+      g.addColorStop(0.0, `rgba(${coreRgb}, 1)`);
+      g.addColorStop(0.18, `rgba(${coreRgb}, 0.85)`);
+      g.addColorStop(0.42, `rgba(${glowRgb}, 0.36)`);
+      g.addColorStop(1.0, `rgba(${glowRgb}, 0)`);
+      octx.fillStyle = g;
+      octx.fillRect(0, 0, size, size);
+      return off;
+    }
+    const sprites = THEMES.map((th) => makeGlowSprite(th.core, th.glow));
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+      w = Math.max(1, rect.width);
+      h = Math.max(1, rect.height);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function pushSpark(s) {
+      if (sparks.length >= MAX_SPARKS) return;
+      sparks.push(s);
+    }
+
+    function launchShell(targetXFrac, targetYFrac, themeIdx, shellType) {
+      if (!active || !inView || document.hidden) return;
+      const tx = w * (targetXFrac !== undefined ? targetXFrac : 0.14 + Math.random() * 0.72);
+      const ty = h * (targetYFrac !== undefined ? targetYFrac : 0.15 + Math.random() * 0.30);
+      const sx = tx + (Math.random() - 0.5) * 34;
+      const sy = h * 0.96;
+      const dx = tx - sx;
+      const dy = ty - sy;
+      const dist = Math.hypot(dx, dy);
+      const speed = 6.2 + Math.random() * 1.1;
+      const tIdx = themeIdx !== undefined ? themeIdx : Math.floor(Math.random() * THEMES.length);
+      if (audioEngine && audioEngine.playSfx) audioEngine.playSfx("launch");
+      rockets.push({
+        x: sx,
+        y: sy,
+        vx: (dx / dist) * speed,
+        vy: (dy / dist) * speed,
+        targetY: ty,
+        themeIdx: tIdx,
+        shellType: shellType || ["willow", "chrysanthemum", "brocade"][Math.floor(Math.random() * 3)],
+        trail: [{ x: sx, y: sy }],
+      });
+    }
+
+    function burstShell(x, y, themeIdx, shellType) {
+      const th = THEMES[themeIdx];
+      if (audioEngine && audioEngine.playSfx) {
+        audioEngine.playSfx("burst");
+        if (shellType !== "chrysanthemum") {
+          setTimeout(() => audioEngine.playSfx("crackle"), 340);
+        }
+      }
+      // Wide soft sky flash illuminating nearby dusk clouds
+      flashes.push({
+        x, y,
+        r: 14,
+        maxR: shellType === "brocade" ? 135 : 108,
+        alpha: 0.34,
+        color: th.mid,
+      });
+
+      if (shellType === "willow") {
+        // Kamuro / Golden Weeping Willow — graceful drooping streams + glitter tips
+        const count = 46;
+        for (let i = 0; i < count; i++) {
+          const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
+          const spd = 1.6 + Math.random() * 2.5;
+          pushSpark({
+            x, y,
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd - 0.35,
+            trail: [{ x, y }],
+            maxTrail: 11,
+            alpha: 1,
+            decay: 0.0085 + Math.random() * 0.0045,
+            drag: 0.952,
+            gravity: 0.056,
+            width: 1.5,
+            glowSize: 13,
+            themeIdx,
+            crackle: Math.random() < 0.65,
+            strobe: true,
+          });
+        }
+      } else if (shellType === "chrysanthemum") {
+        // Double-Ring Royal Peony — crisp outer ring + warm inner core ring
+        const outer = 40;
+        for (let i = 0; i < outer; i++) {
+          const a = (Math.PI * 2 * i) / outer + (Math.random() - 0.5) * 0.08;
+          const spd = 3.1 + Math.random() * 0.55;
+          pushSpark({
+            x, y,
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd,
+            trail: [{ x, y }],
+            maxTrail: 8,
+            alpha: 1,
+            decay: 0.0135 + Math.random() * 0.005,
+            drag: 0.956,
+            gravity: 0.036,
+            width: 1.75,
+            glowSize: 15,
+            themeIdx,
+            crackle: false,
+            strobe: Math.random() < 0.35,
+          });
+        }
+        const innerIdx = (themeIdx + 2) % THEMES.length;
+        const inner = 22;
+        for (let i = 0; i < inner; i++) {
+          const a = (Math.PI * 2 * i) / inner + (Math.random() - 0.5) * 0.12;
+          const spd = 1.45 + Math.random() * 0.45;
+          pushSpark({
+            x, y,
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd,
+            trail: [{ x, y }],
+            maxTrail: 6,
+            alpha: 1,
+            decay: 0.016 + Math.random() * 0.005,
+            drag: 0.958,
+            gravity: 0.03,
+            width: 1.4,
+            glowSize: 12,
+            themeIdx: innerIdx,
+            crackle: false,
+            strobe: true,
+          });
+        }
+      } else {
+        // Shimmering Brocade Crown — lush golden dome that hangs & rains sparkles
+        const count = 52;
+        for (let i = 0; i < count; i++) {
+          const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
+          const ring = i % 2 === 0 ? 1 : 0.62;
+          const spd = (2.6 + Math.random() * 1.1) * ring;
+          pushSpark({
+            x, y,
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd - 0.2,
+            trail: [{ x, y }],
+            maxTrail: 10,
+            alpha: 1,
+            decay: 0.0095 + Math.random() * 0.0045,
+            drag: 0.948,
+            gravity: 0.044,
+            width: 1.9,
+            glowSize: 17,
+            themeIdx,
+            crackle: Math.random() < 0.5,
+            strobe: true,
+          });
+        }
+      }
+    }
+
+    function loop(ts) {
+      if (!active || !inView) {
+        rafId = null;
+        lastTs = 0;
+        return;
+      }
+      // Smooth delta-time clamping so motion NEVER stutters on frame drops
+      const rawDt = lastTs ? (ts - lastTs) / 16.667 : 1;
+      lastTs = ts;
+      const dt = Math.min(2.2, Math.max(0.5, rawDt));
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.globalCompositeOperation = "lighter";
+
+      // 1. Soft atmospheric sky flash behind bursts
+      for (let i = flashes.length - 1; i >= 0; i--) {
+        const f = flashes[i];
+        f.r += (f.maxR - f.r) * (0.14 * dt);
+        f.alpha *= Math.pow(0.89, dt);
+        if (f.alpha < 0.015) {
+          flashes.splice(i, 1);
+          continue;
+        }
+        ctx.fillStyle = `rgba(${f.color}, ${(f.alpha * 0.42).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 2. Rising shells with curved ember tail (zero per-frame gradient allocations!)
+      ctx.lineCap = "round";
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        const th = THEMES[r.themeIdx];
+        r.trail.push({ x: r.x, y: r.y });
+        if (r.trail.length > 8) r.trail.shift();
+
+        r.x += r.vx * dt;
+        r.y += r.vy * dt;
+        r.vy += 0.065 * dt;
+
+        if (Math.random() < 0.45 && glitters.length < 60) {
+          glitters.push({
+            x: r.x + (Math.random() - 0.5) * 2.5,
+            y: r.y + 3,
+            vx: (Math.random() - 0.5) * 0.35,
+            vy: 0.4 + Math.random() * 0.4,
+            alpha: 0.72,
+            decay: 0.045,
+            size: 1.1,
+            color: th.mid,
+          });
+        }
+
+        if (r.trail.length > 1) {
+          const p0 = r.trail[0];
+          ctx.strokeStyle = `rgba(${th.mid}, 0.58)`;
+          ctx.lineWidth = 1.9;
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          for (let j = 1; j < r.trail.length; j++) ctx.lineTo(r.trail[j].x, r.trail[j].y);
+          ctx.lineTo(r.x, r.y);
+          ctx.stroke();
+        }
+
+        ctx.globalAlpha = 0.95;
+        ctx.drawImage(sprites[r.themeIdx], r.x - 8, r.y - 8, 16, 16);
+        ctx.globalAlpha = 1;
+
+        if (r.y <= r.targetY || r.vy >= -0.7) {
+          burstShell(r.x, r.y, r.themeIdx, r.shellType);
+          rockets.splice(i, 1);
+        }
+      }
+
+      // 3. Streaking luminous sparks (fast 2-pass solid stroke -> zero GC stutter!)
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        const th = THEMES[s.themeIdx];
+        s.trail.push({ x: s.x, y: s.y });
+        if (s.trail.length > s.maxTrail) s.trail.shift();
+
+        const dragPow = Math.pow(s.drag, dt);
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.vx *= dragPow;
+        s.vy = s.vy * dragPow + s.gravity * dt;
+        s.alpha -= s.decay * dt;
+
+        if (s.alpha <= 0.02) {
+          if (s.crackle && glitters.length < 72) {
+            glitters.push({
+              x: s.x + (Math.random() - 0.5) * 4,
+              y: s.y + (Math.random() - 0.5) * 4,
+              vx: (Math.random() - 0.5) * 0.6,
+              vy: 0.2 + Math.random() * 0.5,
+              alpha: 0.85,
+              decay: 0.045,
+              size: 1.35,
+              color: th.core,
+            });
+          }
+          sparks.splice(i, 1);
+          continue;
+        }
+
+        const flicker = s.strobe && s.alpha < 0.55 && Math.random() < 0.28 ? 0.45 : 1;
+        const a = Math.max(0, s.alpha * flicker);
+        const len = s.trail.length;
+
+        if (len > 1) {
+          const midIdx = len >> 1;
+          // Outer soft tail
+          ctx.strokeStyle = `rgba(${th.glow}, ${(a * 0.42).toFixed(3)})`;
+          ctx.lineWidth = s.width * (0.45 + 0.55 * s.alpha);
+          ctx.beginPath();
+          ctx.moveTo(s.trail[0].x, s.trail[0].y);
+          for (let j = 1; j <= midIdx; j++) ctx.lineTo(s.trail[j].x, s.trail[j].y);
+          ctx.stroke();
+
+          // Inner bright hot tail
+          ctx.strokeStyle = `rgba(${th.mid}, ${(a * 0.78).toFixed(3)})`;
+          ctx.lineWidth = s.width * (0.35 + 0.45 * s.alpha);
+          ctx.beginPath();
+          ctx.moveTo(s.trail[midIdx].x, s.trail[midIdx].y);
+          for (let j = midIdx + 1; j < len; j++) ctx.lineTo(s.trail[j].x, s.trail[j].y);
+          ctx.lineTo(s.x, s.y);
+          ctx.stroke();
+        }
+
+        const gs = s.glowSize * (0.45 + 0.55 * s.alpha);
+        ctx.globalAlpha = a;
+        ctx.drawImage(sprites[s.themeIdx], s.x - gs / 2, s.y - gs / 2, gs, gs);
+        ctx.globalAlpha = 1;
+      }
+
+      // 4. Fine trailing shimmer/glitter dust
+      for (let i = glitters.length - 1; i >= 0; i--) {
+        const g = glitters[i];
+        g.x += g.vx * dt;
+        g.y += g.vy * dt;
+        g.alpha -= g.decay * dt;
+        if (g.alpha <= 0.02) {
+          glitters.splice(i, 1);
+          continue;
+        }
+        ctx.fillStyle = `rgba(${g.color}, ${g.alpha.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(g.x, g.y, g.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.globalCompositeOperation = "source-over";
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function queue(delayMs, fn) {
+      const id = setTimeout(fn, delayMs);
+      launchTimers.push(id);
+    }
+
+    function scheduleNextSalvo() {
+      if (!active) return;
+      queue(2600 + Math.random() * 1400, () => {
+        if (!active) return;
+        const left = Math.random() < 0.5;
+        launchShell(left ? 0.16 + Math.random() * 0.18 : 0.66 + Math.random() * 0.18);
+        if (Math.random() < 0.45) {
+          queue(520, () => launchShell(left ? 0.68 + Math.random() * 0.16 : 0.16 + Math.random() * 0.16));
+        }
+        scheduleNextSalvo();
+      });
+    }
+
+    const hero = $("top");
+    if (hero && "IntersectionObserver" in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          inView = entries[0].isIntersecting;
+          if (active && inView && !rafId) loop();
+        },
+        { threshold: 0.05 }
+      );
+      io.observe(hero);
+    }
+
+    window.addEventListener("resize", resize);
+    resize();
+
+    fireworksController = {
+      start() {
+        if (active) return;
+        active = true;
+        resize();
+        // Choreographed royal opening salute right when the fire ignites!
+        launchShell(0.22, 0.28, 0, "willow");
+        queue(420, () => launchShell(0.78, 0.26, 2, "chrysanthemum"));
+        queue(1150, () => launchShell(0.50, 0.18, 1, "brocade"));
+        scheduleNextSalvo();
+        if (!rafId) loop();
+      },
+      stop() {
+        active = false;
+        launchTimers.forEach(clearTimeout);
+        launchTimers = [];
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        sparks.length = 0;
+        glitters.length = 0;
+        rockets.length = 0;
+        flashes.length = 0;
+        ctx.clearRect(0, 0, w, h);
+      },
+    };
+    return fireworksController;
+  }
+
   function unlockScrollWithLenis() {
     document.body.classList.remove("is-locked");
     document.body.classList.add("is-revealed");
+
+    // Start delicate golden night-sky fireworks right as night lands!
+    const fw = initNightFireworks();
+    if (fw) fw.start();
 
     // Staggered editorial reveal for Hero text elements right after video ends
     if (typeof window.gsap !== "undefined" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -1345,6 +1891,76 @@
     if (window.ScrollTrigger) {
       setTimeout(() => window.ScrollTrigger.refresh(), 220);
     }
+  }
+
+  /* ----------------------------------------------------------
+     Lightweight GPU Parallax Scroll (Hero + Damask + Closing)
+     Works smoothly at 60fps on both phones and desktops!
+     ---------------------------------------------------------- */
+  function initScrollParallax() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const isDesktop = window.matchMedia("(pointer: fine)").matches;
+    const hero = $("top");
+    const mandapBox = hero ? hero.querySelector(".mandap-media-box") : null;
+    const heroText = hero ? hero.querySelector(".hero-content") : null;
+    const ceremonies = $("ceremonies");
+    const damask = ceremonies ? ceremonies.querySelector(".damask-bg") : null;
+    const closing = document.querySelector(".closing-section");
+    const closingArt = closing ? closing.querySelector(".closing-art") : null;
+
+    let ticking = false;
+
+    function update() {
+      ticking = false;
+      const vh = window.innerHeight || 800;
+
+      // 1. Hero Mandap depth parallax (all devices)
+      if (hero && mandapBox && !document.body.classList.contains("is-locked")) {
+        const rect = hero.getBoundingClientRect();
+        if (rect.bottom > 0 && rect.top < vh) {
+          const progress = Math.max(0, Math.min(1, -rect.top / Math.max(1, rect.height)));
+          const artShift = (progress * 52).toFixed(1);
+          mandapBox.style.transform = `translate3d(0, ${artShift}px, 0) scale(1.08)`;
+          if (heroText) {
+            const textShift = (progress * -28).toFixed(1);
+            const textAlpha = Math.max(0, 1 - progress * 1.45).toFixed(2);
+            heroText.style.transform = `translate3d(0, ${textShift}px, 0)`;
+            heroText.style.opacity = textAlpha;
+          }
+        }
+      }
+
+      // 2. Mobile-safe damask & closing archway parallax (desktop uses GSAP scrub)
+      if (!isDesktop) {
+        if (ceremonies && damask) {
+          const r = ceremonies.getBoundingClientRect();
+          if (r.bottom > 0 && r.top < vh) {
+            const p = (vh - r.top) / (vh + r.height);
+            const shift = ((p - 0.5) * 44).toFixed(1);
+            damask.style.transform = `translate3d(0, ${shift}px, 0)`;
+          }
+        }
+        if (closing && closingArt) {
+          const r = closing.getBoundingClientRect();
+          if (r.bottom > 0 && r.top < vh) {
+            const p = (vh - r.top) / (vh + r.height);
+            const shift = ((p - 0.5) * 32).toFixed(1);
+            closingArt.style.transform = `translate3d(0, ${shift}px, 0) scale(1.08)`;
+          }
+        }
+      }
+    }
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true }
+    );
   }
 
   /* ----------------------------------------------------------
@@ -1380,6 +1996,7 @@
     initScrollReveal();
     initHeroMotion();
     initLenisAndGsap();
+    initScrollParallax();
 
     // Wait for tap on the clean daytime wedding mandap screen
     prepareIntroTapScreen();
@@ -1406,11 +2023,13 @@
     // Audio toggle
     $("audioToggleBtn").addEventListener("click", () => audioEngine.toggle());
 
-    // Language switchers
-    $("langToggleBtn").addEventListener("click", () => {
-      lang = lang === "en" ? "hi" : "en";
-      renderContent();
-    });
+    // Language switcher removed (guard safely)
+    if ($("langToggleBtn")) {
+      $("langToggleBtn").addEventListener("click", () => {
+        lang = lang === "en" ? "hi" : "en";
+        renderContent();
+      });
+    }
 
     document.querySelectorAll(".lang-chip").forEach((chip) => {
       chip.addEventListener("click", () => {
