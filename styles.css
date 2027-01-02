@@ -2017,43 +2017,48 @@ body.is-revealed .scroll-cue {
 }
 
 /* ============================================================
-   OUR STORY — NATIVE TOUCH-SWIPE HORIZONTAL CAROUSEL
-   Feels like iOS Photos / Instagram on phones (60fps scroll-snap!)
+   OUR STORY — CONTINUOUS INFINITE-LOOP CAROUSEL BELT
+   Strict side-by-side cloned track, zero overlap behind cards
    ============================================================ */
 .story-carousel-wrap {
   position: relative;
   margin: 0 -22px;
+  overflow: hidden;
+  padding: 6px 0 4px;
 }
 
-.story-carousel-track {
+.story-carousel-viewport {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  padding: 8px 0 18px;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.story-carousel-belt {
   display: flex;
+  align-items: center;
   gap: 14px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  -webkit-overflow-scrolling: touch;
-  padding: 6px 36px 14px;
-  scrollbar-width: none;
-}
-
-.story-carousel-track::-webkit-scrollbar {
-  display: none;
+  will-change: transform;
 }
 
 .story-carousel-item {
   position: relative;
-  flex: 0 0 82%;
-  max-width: 320px;
-  scroll-snap-align: center;
+  flex: 0 0 72%;
+  max-width: 292px;
+  margin: 0;
   background: linear-gradient(180deg, #FFFDF8 0%, #F5ECDA 100%);
   border: 1.5px solid var(--brass);
   border-radius: 160px 160px 12px 12px;
   padding: 9px 9px 14px;
-  box-shadow: 0 12px 26px rgba(82, 16, 34, 0.12);
-  transition: transform 0.35s ease, opacity 0.35s ease;
-  opacity: 0.72;
-  transform: scale(0.95);
+  box-shadow: 0 12px 26px rgba(82, 16, 34, 0.14);
+  opacity: 0.62;
+  transform: scale(0.88);
+  transform-origin: center center;
+  cursor: pointer;
+  will-change: transform, opacity;
 }
 
 .story-carousel-item::after {
@@ -2068,6 +2073,7 @@ body.is-revealed .scroll-cue {
 .story-carousel-item.is-active {
   opacity: 1;
   transform: scale(1);
+  box-shadow: 0 18px 34px rgba(82, 16, 34, 0.2);
 }
 
 .story-carousel-img-box {
@@ -2086,7 +2092,15 @@ body.is-revealed .scroll-cue {
   object-fit: cover;
   object-position: center 20%;
   display: block;
+  -webkit-user-drag: none;
+}
+
+.story-carousel-item.is-active .story-carousel-img-box img {
   cursor: zoom-in;
+}
+
+.story-carousel-item:not(.is-active) .story-carousel-img-box img {
+  cursor: pointer;
 }
 
 .story-carousel-divider {
@@ -2134,14 +2148,14 @@ body.is-revealed .scroll-cue {
 
 .story-carousel-nav {
   position: absolute;
-  top: 44%;
+  top: 43%;
   transform: translateY(-50%);
   z-index: 4;
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  border: 1px solid rgba(252, 248, 240, 0.75);
-  background: rgba(43, 10, 22, 0.55);
+  border: 1px solid rgba(252, 248, 240, 0.78);
+  background: rgba(43, 10, 22, 0.58);
   color: var(--parchment-light);
   font-size: 1.25rem;
   line-height: 1;
@@ -2149,6 +2163,11 @@ body.is-revealed .scroll-cue {
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.story-carousel-nav:active {
+  transform: translateY(-50%) scale(0.92);
 }
 
 .story-carousel-nav--prev { left: 10px; }
@@ -2158,12 +2177,12 @@ body.is-revealed .scroll-cue {
   .story-carousel-nav {
     display: none;
   }
-  .story-carousel-track {
-    padding: 6px 28px 14px;
+  .story-carousel-belt {
     gap: 12px;
   }
   .story-carousel-item {
-    flex: 0 0 84%;
+    flex: 0 0 74%;
+    max-width: 280px;
   }
 }
 

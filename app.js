@@ -580,18 +580,34 @@
       storySlideTimer = null;
     }
 
-    storySlideIndex = storySlideIndex % photos.length;
-    const cardsHtml = photos
+    const total = photos.length;
+    storySlideIndex = ((storySlideIndex % total) + total) % total;
+
+    // Cloned belt: 2 leading clones + real items + 2 trailing clones
+    // So both left & right peeks are always filled and no card ever crosses behind another.
+    const padCount = Math.min(2, total);
+    const beltEntries = [];
+    for (let k = total - padCount; k < total; k++) {
+      beltEntries.push({ p: photos[k], realIdx: k, isClone: true });
+    }
+    for (let k = 0; k < total; k++) {
+      beltEntries.push({ p: photos[k], realIdx: k, isClone: false });
+    }
+    for (let k = 0; k < padCount; k++) {
+      beltEntries.push({ p: photos[k], realIdx: k, isClone: true });
+    }
+
+    const cardsHtml = beltEntries
       .map(
-        (p, idx) => `
-      <figure class="story-carousel-item ${idx === storySlideIndex ? "is-active" : ""}" data-cidx="${idx}">
+        (entry, vIdx) => `
+      <figure class="story-carousel-item" data-vidx="${vIdx}" data-ridx="${entry.realIdx}">
         <div class="story-carousel-img-box">
-          <img src="${p.src}" alt="${t(p.caption)}" loading="${idx === 0 ? "eager" : "lazy"}" decoding="async" />
+          <img src="${entry.p.src}" alt="${t(entry.p.caption)}" loading="eager" decoding="async" draggable="false" />
         </div>
         <div class="story-carousel-divider" aria-hidden="true"><span></span><em>✦</em><span></span></div>
         <figcaption class="story-carousel-meta">
-          <span class="story-tag">${t(p.tag)}</span>
-          <span class="story-caption-text">${t(p.caption)}</span>
+          <span class="story-tag">${t(entry.p.tag)}</span>
+          <span class="story-caption-text">${t(entry.p.caption)}</span>
         </figcaption>
       </figure>`
       )
@@ -607,68 +623,163 @@
     container.innerHTML = `
       <div class="story-carousel-wrap">
         <button type="button" class="story-carousel-nav story-carousel-nav--prev" id="storyPrevBtn" aria-label="Previous photo">‹</button>
-        <div class="story-carousel-track" id="storyTrack">
-          ${cardsHtml}
+        <div class="story-carousel-viewport" id="storyViewport">
+          <div class="story-carousel-belt" id="storyTrack">
+            ${cardsHtml}
+          </div>
         </div>
         <button type="button" class="story-carousel-nav story-carousel-nav--next" id="storyNextBtn" aria-label="Next photo">›</button>
         <div class="story-dots">${dotsHtml}</div>
       </div>`;
 
-    const track = $("storyTrack");
-    const items = Array.from(track.querySelectorAll(".story-carousel-item"));
+    const viewport = $("storyViewport");
+    const belt = $("storyTrack");
+    const items = Array.from(belt.querySelectorAll(".story-carousel-item"));
     const dots = Array.from(container.querySelectorAll(".story-dot"));
 
-    const setActiveVisual = (idx) => {
-      storySlideIndex = idx;
-      items.forEach((it, i) => it.classList.toggle("is-active", i === idx));
-      dots.forEach((d, i) => d.classList.toggle("is-active", i === idx));
+    let virtualIdx = padCount + storySlideIndex;
+    let isSnapping = false;
+
+    const getStep = () => {
+      if (!items[0]) return 280;
+      const style = window.getComputedStyle(belt);
+      const gap = parseFloat(style.columnGap || style.gap) || 14;
+      return items[0].offsetWidth + gap;
     };
 
-    const scrollToIdx = (idx) => {
-      const clamped = (idx + photos.length) % photos.length;
-      const target = items[clamped];
-      if (target) {
-        const left = target.offsetLeft - (track.clientWidth - target.clientWidth) / 2;
-        track.scrollTo({ left, behavior: "smooth" });
+    const updateClasses = (vIdx) => {
+      items.forEach((it, i) => {
+        it.classList.toggle("is-active", i === vIdx);
+      });
+      const realIdx = ((vIdx - padCount) % total + total) % total;
+      storySlideIndex = realIdx;
+      dots.forEach((d, i) => d.classList.toggle("is-active", i === realIdx));
+    };
+
+    const renderBelt = (vIdx, animate = true, dragPx = 0) => {
+      const cardW = items[0] ? items[0].offsetWidth : 280;
+      const style = window.getComputedStyle(belt);
+      const gap = parseFloat(style.columnGap || style.gap) || 14;
+      const step = cardW + gap;
+      const centerOffset = (viewport.clientWidth - cardW) / 2;
+      const tx = centerOffset - vIdx * step + dragPx;
+      belt.style.transition = animate
+        ? "transform 0.44s cubic-bezier(0.22, 1, 0.36, 1)"
+        : "none";
+      items.forEach((it) => {
+        it.style.transition = animate
+          ? "transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.44s ease"
+          : "none";
+      });
+      belt.style.transform = `translate3d(${tx}px, 0, 0)`;
+      updateClasses(vIdx);
+    };
+
+    const goToVirtual = (vIdx) => {
+      if (isSnapping) return;
+      virtualIdx = vIdx;
+      renderBelt(virtualIdx, true, 0);
+    };
+
+    const goToReal = (realIdx) => {
+      const targetReal = ((realIdx % total) + total) % total;
+      goToVirtual(padCount + targetReal);
+    };
+
+    // Invisible instant teleport after sliding onto a clone
+    belt.addEventListener("transitionend", (e) => {
+      if (e.target !== belt) return;
+      if (virtualIdx >= padCount + total) {
+        isSnapping = true;
+        virtualIdx -= total;
+        renderBelt(virtualIdx, false, 0);
+        // Force reflow before re-enabling transitions
+        void belt.offsetWidth;
+        isSnapping = false;
+      } else if (virtualIdx < padCount) {
+        isSnapping = true;
+        virtualIdx += total;
+        renderBelt(virtualIdx, false, 0);
+        void belt.offsetWidth;
+        isSnapping = false;
       }
-      setActiveVisual(clamped);
-    };
+    });
 
-    // Sync active dot & card scale natively during finger swipe (throttled with rAF)
-    let scrollRaf = null;
-    track.addEventListener(
-      "scroll",
-      () => {
-        if (scrollRaf) return;
-        scrollRaf = requestAnimationFrame(() => {
-          scrollRaf = null;
-          const center = track.scrollLeft + track.clientWidth / 2;
-          let bestIdx = 0;
-          let bestDist = Infinity;
-          items.forEach((it, i) => {
-            const ic = it.offsetLeft + it.clientWidth / 2;
-            const dist = Math.abs(ic - center);
-            if (dist < bestDist) {
-              bestDist = dist;
-              bestIdx = i;
-            }
-          });
-          setActiveVisual(bestIdx);
-        });
+    // Initial position (no transition) & keep centered on resize
+    renderBelt(virtualIdx, false, 0);
+    requestAnimationFrame(() => renderBelt(virtualIdx, false, 0));
+    window.addEventListener("resize", () => renderBelt(virtualIdx, false, 0), { passive: true });
+
+    // Smooth 1:1 finger swipe support
+    let startX = 0;
+    let startY = 0;
+    let deltaX = 0;
+    let isSwiping = false;
+    let lockChecked = false;
+    let suppressClick = false;
+
+    viewport.addEventListener(
+      "touchstart",
+      (e) => {
+        if (!e.touches || e.touches.length !== 1 || isSnapping) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        deltaX = 0;
+        isSwiping = false;
+        lockChecked = false;
       },
       { passive: true }
     );
 
-    $("storyPrevBtn").addEventListener("click", () => scrollToIdx(storySlideIndex - 1));
-    $("storyNextBtn").addEventListener("click", () => scrollToIdx(storySlideIndex + 1));
+    viewport.addEventListener(
+      "touchmove",
+      (e) => {
+        if (!e.touches || e.touches.length !== 1 || isSnapping) return;
+        const dx = e.touches[0].clientX - startX;
+        const dy = e.touches[0].clientY - startY;
+        if (!lockChecked) {
+          if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+          lockChecked = true;
+          isSwiping = Math.abs(dx) > Math.abs(dy);
+        }
+        if (!isSwiping) return;
+        deltaX = dx;
+        renderBelt(virtualIdx, false, deltaX);
+      },
+      { passive: true }
+    );
+
+    viewport.addEventListener(
+      "touchend",
+      () => {
+        if (isSwiping) {
+          suppressClick = true;
+          setTimeout(() => { suppressClick = false; }, 240);
+          const threshold = Math.min(54, getStep() * 0.18);
+          if (deltaX <= -threshold) goToVirtual(virtualIdx + 1);
+          else if (deltaX >= threshold) goToVirtual(virtualIdx - 1);
+          else renderBelt(virtualIdx, true, 0);
+        }
+        isSwiping = false;
+        lockChecked = false;
+        deltaX = 0;
+      },
+      { passive: true }
+    );
+
+    $("storyPrevBtn").addEventListener("click", () => goToVirtual(virtualIdx - 1));
+    $("storyNextBtn").addEventListener("click", () => goToVirtual(virtualIdx + 1));
     dots.forEach((dot) => {
-      dot.addEventListener("click", () => scrollToIdx(Number(dot.dataset.dotIdx)));
+      dot.addEventListener("click", () => goToReal(Number(dot.dataset.dotIdx)));
     });
 
-    // Tap photo to open fullscreen lightbox
-    items.forEach((it, idx) => {
-      const img = it.querySelector("img");
-      if (img) img.addEventListener("click", () => openLightbox(idx));
+    // Tap active photo -> fullscreen lightbox; tap side peek -> slide smoothly to center
+    items.forEach((it, vIdx) => {
+      it.addEventListener("click", () => {
+        if (suppressClick) return;
+        if (vIdx === virtualIdx) openLightbox(Number(it.dataset.ridx));
+        else goToVirtual(vIdx);
+      });
     });
   }
 
